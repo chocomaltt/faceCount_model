@@ -2,3 +2,6 @@ datasets/Training
 datasets/Validation
 datasets/Input/*.jpg
 datasets/Input/*.png
+__pycache__/
+*.py[cod]
+faceCount/

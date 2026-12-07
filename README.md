@@ -1,107 +1,109 @@
+# FaceCount — Edge Vision
 
-# Face Count Model Repository
-
-Welcome to the **Face Count Model** repository! This repository contains the core deep learning model for the **Face Count** application, designed to detect gender from facial images. The model utilizes a **Convolutional Neural Network (CNN)** built with TensorFlow's Sequential API.
-
----
-
-## 🚀 Features
-
-- **Gender Detection**: Classifies gender based on facial images with high accuracy.
-- **Saved Model**: Pretrained models available in `.h5` and `.keras` formats for direct use.
-- **Notebook Workflow**: Includes Jupyter Notebook for training and evaluation.
+Event participant counting and gender classification powered by a **923 KB dynamic-range quantized TFLite CNN**, **OpenCV Haar Cascade**, and a **FastAPI** backend serving a minimalist web interface. Architected to run reliably on **<= 2 GB RAM edge devices**.
 
 ---
 
-## 📂 Repository Structure
+## Highlights
+
+- **92% Model Compression**: Dynamic-range quantized from an `11.2 MB` Keras/H5 CNN down to a `923 KB` LiteRT (`ai_edge_litert`) model with XNNPACK CPU acceleration — no heavy TensorFlow runtime required in production.
+- **Sequential Edge Pipeline**: Single and multi-image uploads are decoded and processed strictly one frame at a time with automatic `1600px` downscaling, fixed `(1, 150, 150, 3)` tensor allocation, and a thread-safe inference lock to prevent OOM spikes on 2 GB RAM hardware.
+- **Measured Footprint**: ~`103 MB` idle RSS RAM and ~`242–248 MB` peak RSS RAM across multi-image batches (including 24 MP DSLR photos) under a single Uvicorn worker.
+- **Interactive Portfolio Interface**: Monochrome web UI served directly by FastAPI (zero separate Node.js server overhead), supporting drag-and-drop single/multi-image uploads, live streaming vs. batch API modes, detection tuning, one-click demo samples, lightbox inspection, and CSV/JSON report export.
+
+---
+
+## Repository Structure
 
 ```plaintext
-├── saved_models/
-│   ├── gender_classifier_final.h5        # Saved model in H5 format
-│   ├── gender_classifier_final2.tflite   # Saved model in tflite format
-│   ├── model_gender_final.h5        # Saved model in H5 format
-│   ├── model_gender_final.keras     # Saved model in Keras format
-│
+.
+├── app/
+│   ├── main.py                # FastAPI entrypoint, lifespan, static UI mount
+│   ├── config.py              # Paths, env vars, edge limits, demo sample metadata
+│   ├── dependencies.py        # Shared LiteRT engine dependency & size-limited upload reader
+│   ├── schemas.py             # Pydantic response models
+│   ├── inference.py           # EdgeGenderCounter (LiteRT + Haar Cascade + monochrome HUD)
+│   └── routers/
+│       ├── predict.py         # /api/predict, /api/predict/batch, legacy /predict
+│       └── system.py          # /api/health, /api/samples
+├── static/
+│   ├── index.html             # Minimalist monochrome web UI
+│   ├── styles.css             # Hairline black-and-white styling
+│   └── app.js                 # Sequential stream / batch client & report export
+├── saved_model/
+│   ├── model_gender_dynamic.tflite   # Production dynamic-quantized model (923 KB)
+│   ├── model_gender_final.keras      # Full Keras model
+│   └── model_gender_final.h5         # Legacy H5 model
+├── datasets/Input/
+│   └── haarcascade_frontalface_default.xml
 ├── notebooks/
-│   ├── model_gender.ipynb  # latest notebook, more efficient and lighter
-│   ├── gender_classification.ipynb  # Old notebook
-│
-├── README.md           # Project overview (this file)
+│   ├── model_gender.ipynb            # CNN training & evaluation
+│   └── quantization.ipynb            # TFLite dynamic-range quantization
+├── requirements-edge.txt      # Minimal production runtime dependencies (6 packages)
+├── DockerFile                 # python:3.12-slim edge image
+└── docker-compose.yaml        # 1.5 GB memory-capped container setup
 ```
 
 ---
 
-## 🛠️ Getting Started
+## Quick Start
 
-### Prerequisites
+### 1. Run Locally
 
-- Python 3.8+
-- TensorFlow 2.x
-- Jupyter Notebook
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-edge.txt
 
-### Installation
+uvicorn app.main:app --host 0.0.0.0 --port 5000 --workers 1
+```
 
-1. **Clone the repository**:
-   ```bash
-   git clone https://github.com/chocomaltt/faceCount_model.git
-   cd faceCount_model
-   ```
+Open:
+- Web Interface: `http://localhost:5000`
+- Interactive Swagger API Docs: `http://localhost:5000/docs`
 
-2. **Install dependencies**:
-   ```bash
-   pip install tensorflow notebook
-   ```
+### 2. Run with Docker (Recommended for Edge Deployment)
 
-3. **Download Dataset**:
-   Since the dataset is not included due to size constraints, download your dataset and ensure it is organized into training, validation, and test sets.
+```bash
+docker compose up --build
+```
 
----
-
-## 🧠 Model Overview
-
-The model is a **Convolutional Neural Network (CNN)** built for binary classification (gender detection). 
-
-### Architecture Highlights:
-- **Convolutional Layers**: Extract spatial features from facial images.
-- **MaxPooling**: Reduces spatial dimensions while retaining key features.
-- **Fully Connected Layers**: Aggregate features for classification.
-- **Output Layer**: Binary classification using Softmax activation.
-
-### Training Details:
-- **Optimizer**: Adam
-- **Loss Function**: Binary Crossentropy
-- **Metrics**: Accuracy
+The container uses `python:3.12-slim`, installs only `requirements-edge.txt` (no TensorFlow/Keras), runs a single Uvicorn worker, and enforces `mem_limit: 1536m`.
 
 ---
 
-## 🚀 Usage
+## API Endpoints
 
-1. **Training the Model**:
-   Open the `gender_classification.ipynb` or `model_gender.ipynb` notebook in Jupyter and follow the steps to preprocess the data, train the model, and save it.
-
-2. **Using the Pretrained Model**:
-   Load the saved model in your application:
-   ```python
-   from tensorflow.keras.models import load_model
-
-   model = load_model("saved_model/model_gender_final.h5") # use model_gender_final for the most optimal model
-   ```
-
----
-
-## 📊 Results
-
-The model achieves high accuracy on gender detection tasks. Refer to the evaluation results in the notebook for detailed metrics.
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `GET` | `/` | Serves the interactive portfolio web interface |
+| `GET` | `/api/health` | Model metadata, edge configuration, and live process RSS RAM |
+| `POST` | `/api/predict` | Single-image upload (`file`), optional `min_neighbors` & `min_confidence` |
+| `POST` | `/api/predict/batch` | Multi-image upload (`files`, up to 20), processed sequentially on server with aggregated event totals |
+| `GET` | `/api/samples` | Lists available bundled demo photos for one-click testing |
+| `POST` | `/api/samples/{id}/predict` | Runs inference on a bundled sample photo |
+| `POST` | `/predict` | Backward-compatible single-image endpoint (`files` -> `{male, female, image}`) for legacy mobile clients |
 
 ---
 
+## Configuration (Environment Variables)
 
-## 🌟 Acknowledgments
-
-Special thanks to:
-- TensorFlow for providing the framework for this project.
-- The community for inspiring the creation of this model.
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `PORT` | `5000` | HTTP server port |
+| `MODEL_FILE` | `saved_model/model_gender_dynamic.tflite` | Path to TFLite model |
+| `CASCADE_FILE` | `datasets/Input/haarcascade_frontalface_default.xml` | Path to Haar Cascade XML |
+| `MAX_IMAGE_DIM` | `1600` | Maximum image width/height before detection downscaling |
+| `MAX_UPLOAD_MB` | `15` | Per-file upload size limit (MB) |
+| `MAX_BATCH_FILES` | `20` | Maximum files per `/api/predict/batch` request |
+| `TFLITE_NUM_THREADS` | `2` | LiteRT CPU inference thread cap |
 
 ---
 
-Feel free to reach out by creating an issue for any questions or suggestions. Happy coding! 😊
+## Model & Training
+
+The gender classifier is a Convolutional Neural Network trained with TensorFlow/Keras (`150×150×3` RGB face input, 2-class Softmax output: `0 = female`, `1 = male`) and converted to a dynamic-range quantized TFLite model for CPU edge inference.
+
+- Training notebook: `notebooks/model_gender.ipynb`
+- Quantization notebook: `notebooks/quantization.ipynb`
+- Full training dependencies (TensorFlow, Keras, Matplotlib, Pandas, scikit-learn) are listed in `requirements.txt`.

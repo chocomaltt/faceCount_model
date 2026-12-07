@@ -1,0 +1,11 @@
+.git
+.github
+__pycache__
+*.pyc
+faceCount/
+notebooks/
+datasets/Training/
+datasets/Validation/
+saved_model/*.h5
+saved_model/*.keras
+saved_model/gender_classifier_final2.tflite
