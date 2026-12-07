@@ -1,21 +1,30 @@
-FROM python:3.12.7
+FROM python:3.12-slim
 
-RUN apt-get update && apt-get install -y \
-    libgl1-mesa-glx \
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    OPENCV_OPENCL_DEVICE=disabled \
+    TFLITE_NUM_THREADS=2 \
+    MAX_IMAGE_DIM=1600 \
+    MAX_BATCH_FILES=20 \
+    MAX_UPLOAD_MB=15 \
+    PORT=5000
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
     libglib2.0-0 \
-    ffmpeg \
-    && apt-get clean
+    libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
-COPY requirements.txt .
+COPY requirements-edge.txt .
+RUN pip install --no-cache-dir -r requirements-edge.txt
 
-RUN pip install --no-cache-dir -r requirements.txt
-
-COPY . /app
+COPY app/ ./app/
+COPY static/ ./static/
+COPY saved_model/model_gender_dynamic.tflite ./saved_model/model_gender_dynamic.tflite
+COPY datasets/Input/haarcascade_frontalface_default.xml ./datasets/Input/haarcascade_frontalface_default.xml
 
 EXPOSE 5000
 
-ENV MODEL_PATH=/app/saved_model
-
-CMD ["python", "app.py", "--host", "0.0.0.0"]
+# Single Uvicorn worker keeps LiteRT + OpenCV memory footprint flat on <= 2 GB RAM edge devices
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "5000", "--workers", "1"]

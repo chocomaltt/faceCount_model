@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FACECOUNT — Edge Vision</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Top System Bar -->
+  <header class="sysbar">
+    <div class="shell sysbar-inner">
+      <div class="sys-brand">
+        <span class="brand-mark">FACECOUNT</span>
+        <span class="brand-ver">// EDGE VISION</span>
+      </div>
+      <div class="sys-meta">
+        <span class="meta-item"><span class="status-led" id="statusDot"></span><span id="modelMetaText">INIT</span></span>
+        <span class="meta-sep">/</span>
+        <span class="meta-item">RAM <strong id="ramValue">-- MB</strong> <span class="dim">/ 2048 MB</span></span>
+        <span class="meta-sep">/</span>
+        <a href="/docs" target="_blank" rel="noopener" class="sys-link">API DOCS ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- Minimal Hero -->
+    <section class="intro">
+      <div class="intro-row">
+        <h1>Event Participant &amp; Gender Counter</h1>
+        <p class="intro-sub">
+          Sequential LiteRT CNN inference for single or multi-photo attendance analysis. Engineered for 2 GB RAM edge hardware.
+        </p>
+      </div>
+    </section>
+
+    <!-- Unified Monochrome Telemetry Strip (Zero Cards) -->
+    <section class="telemetry-strip" aria-label="Attendance metrics">
+      <div class="metric">
+        <span class="label">01 / TOTAL DETECTED</span>
+        <strong class="figure" id="kpiTotal">00</strong>
+        <span class="sub" id="kpiPhotos">0 FRAMES</span>
+      </div>
+      <div class="metric">
+        <span class="label"><span class="key-box key-male"></span>02 / MALE</span>
+        <strong class="figure" id="kpiMale">00</strong>
+        <span class="sub" id="kpiMalePct">0.0%</span>
+      </div>
+      <div class="metric">
+        <span class="label"><span class="key-box key-female"></span>03 / FEMALE</span>
+        <strong class="figure" id="kpiFemale">00</strong>
+        <span class="sub" id="kpiFemalePct">0.0%</span>
+      </div>
+      <div class="metric">
+        <span class="label">04 / AVG LATENCY</span>
+        <strong class="figure" id="kpiLatency">--</strong>
+        <span class="sub" id="kpiTotalTime">SEQUENTIAL CPU</span>
+      </div>
+    </section>
+
+    <!-- Razor-Thin Gender Ratio Track -->
+    <div class="ratio-strip">
+      <div class="ratio-track" aria-label="Gender ratio">
+        <div class="ratio-male" id="ratioBarMale" style="width: 0%"></div>
+        <div class="ratio-female" id="ratioBarFemale" style="width: 0%"></div>
+      </div>
+      <div class="ratio-meta">
+        <span>MALE <strong id="barMalePct">0.0%</strong></span>
+        <span>FEMALE <strong id="barFemalePct">0.0%</strong></span>
+      </div>
+    </div>
+
+    <!-- Split Architectural Workspace -->
+    <section class="workspace">
+      <!-- Left Pane: Input & Controls -->
+      <aside class="pane pane-input">
+        <div class="pane-head">
+          <span class="label">INPUT // SINGLE OR MULTI-IMAGE</span>
+          <span class="dim mono-xs">MAX 20 FILES</span>
+        </div>
+
+        <!-- Crosshair Dropzone -->
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Select or drop images">
+          <input
+            type="file"
+            id="fileInput"
+            accept="image/jpeg,image/png,image/webp,image/bmp"
+            multiple
+            hidden
+          />
+          <span class="corner tl"></span>
+          <span class="corner tr"></span>
+          <span class="corner bl"></span>
+          <span class="corner br"></span>
+          <div class="drop-cross">+</div>
+          <p class="drop-title">DROP PHOTOS OR CLICK TO SELECT</p>
+          <p class="drop-sub">JPG / PNG / WEBP · AUTO-SCALED ≤ 1600PX</p>
+        </div>
+
+        <!-- Queue Strip -->
+        <div class="queue-block hidden" id="queueSection">
+          <div class="block-head">
+            <span class="label" id="queueCountLabel">0 QUEUED</span>
+            <button type="button" class="link-btn" id="clearQueueBtn">CLEAR</button>
+          </div>
+          <div class="queue-grid" id="queueList"></div>
+        </div>
+
+        <!-- Execution Mode -->
+        <div class="control-block">
+          <span class="label">EXECUTION PIPELINE</span>
+          <div class="mode-switch" role="radiogroup" aria-label="Processing mode">
+            <button type="button" class="mode-btn active" data-mode="stream">STREAM [1×1]</button>
+            <button type="button" class="mode-btn" data-mode="batch">BATCH API</button>
+          </div>
+          <p class="control-note" id="modeHelpText">
+            Sequential per-frame POST to /api/predict — minimal peak RAM.
+          </p>
+        </div>
+
+        <!-- Parameters -->
+        <details class="params-block">
+          <summary class="label">PARAMETERS</summary>
+          <div class="params-body">
+            <div class="param-row">
+              <div class="param-head">
+                <label for="minNeighborsSlider">HAAR MIN_NEIGHBORS</label>
+                <strong id="minNeighborsValue">7</strong>
+              </div>
+              <input type="range" id="minNeighborsSlider" min="4" max="10" step="1" value="7" />
+            </div>
+            <div class="param-row">
+              <div class="param-head">
+                <label for="minConfidenceSlider">MIN_CONFIDENCE</label>
+                <strong id="minConfidenceValue">0%</strong>
+              </div>
+              <input type="range" id="minConfidenceSlider" min="0" max="90" step="5" value="0" />
+            </div>
+          </div>
+        </details>
+
+        <!-- Primary Action -->
+        <button type="button" class="action-btn" id="analyzeBtn" disabled>
+          <span id="analyzeBtnText">SELECT IMAGES</span>
+        </button>
+
+        <!-- Progress Line -->
+        <div class="progress-block hidden" id="progressWrap">
+          <div class="progress-head">
+            <span id="progressLabel">PROCESSING</span>
+            <span id="progressPercent">0%</span>
+          </div>
+          <div class="progress-line">
+            <div class="progress-bar" id="progressFill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Error Line -->
+        <div class="error-line hidden" id="errorBanner" role="alert"></div>
+
+        <!-- Bundled Sample Strip -->
+        <div class="samples-block" id="samplesSection">
+          <div class="block-head">
+            <span class="label">TEST SAMPLES</span>
+            <button type="button" class="link-btn" id="runAllSamplesBtn">RUN ALL ↗</button>
+          </div>
+          <div class="samples-list" id="samplesGrid"></div>
+        </div>
+      </aside>
+
+      <!-- Right Pane: Annotated Output Stream -->
+      <section class="pane pane-output">
+        <div class="pane-head">
+          <span class="label">OUTPUT // ANNOTATED FRAMES</span>
+          <div class="output-actions">
+            <button type="button" class="link-btn" id="exportCsvBtn" disabled>CSV</button>
+            <span class="meta-sep">/</span>
+            <button type="button" class="link-btn" id="exportJsonBtn" disabled>JSON</button>
+            <span class="meta-sep">/</span>
+            <button type="button" class="link-btn" id="resetResultsBtn" disabled>RESET</button>
+          </div>
+        </div>
+
+        <div class="empty-view" id="emptyState">
+          <div class="empty-reticle" aria-hidden="true"></div>
+          <p class="empty-title">AWAITING INPUT</p>
+          <p class="empty-sub">Upload event photos or trigger a test sample to inspect detections.</p>
+        </div>
+
+        <div class="frames-grid hidden" id="resultsGrid"></div>
+      </section>
+    </section>
+
+    <!-- Minimal Technical Spec Footer -->
+    <footer class="spec-footer">
+      <span>MODEL: <strong>model_gender_dynamic.tflite</strong> (923 KB)</span>
+      <span>RUNTIME: <strong>LiteRT + XNNPACK</strong></span>
+      <span>DETECTOR: <strong>Haar Cascade</strong></span>
+      <span>PIPELINE: <strong>Sequential 1600px</strong></span>
+      <span>TARGET: <strong>≤ 2 GB RAM Edge</strong></span>
+    </footer>
+  </main>
+
+  <!-- Minimalist Lightbox Modal -->
+  <div class="modal hidden" id="lightboxModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-frame">
+      <div class="modal-head">
+        <div>
+          <strong id="modalTitle" class="mono-sm">FRAME</strong>
+          <span id="modalMeta" class="dim mono-xs"></span>
+        </div>
+        <div class="modal-controls">
+          <a id="modalDownloadBtn" class="link-btn" download>DOWNLOAD</a>
+          <span class="meta-sep">/</span>
+          <button type="button" class="link-btn" id="modalCloseBtn">ESC [×]</button>
+        </div>
+      </div>
+      <div class="modal-media">
+        <img id="modalImage" alt="Annotated output frame" />
+      </div>
+      <div class="modal-foot">
+        <span class="label">DETECTIONS (<span id="modalFaceCount">0</span>)</span>
+        <div class="det-list" id="modalFaceChips"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

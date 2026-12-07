@@ -1,15 +1,20 @@
-version: '3'
 services:
   face_count:
     build:
       context: .
       dockerfile: DockerFile
     container_name: face_count
+    restart: unless-stopped
     ports:
       - "5000:5000"
-    volumes:
-      - ./static/processed:/app/static/processed
-      - ./datasets/Input:/app/datasets/Input
+    mem_limit: 1536m
     environment:
-      - MODEL_PATH=/app/saved_model
-      - FLASK_ENV="development"
+      - PORT=5000
+      - OPENCV_OPENCL_DEVICE=disabled
+      - TFLITE_NUM_THREADS=2
+      - MAX_IMAGE_DIM=1600
+      - MAX_BATCH_FILES=20
+      - MAX_UPLOAD_MB=15
+    volumes:
+      # Optional: mount sample photos for the recruiter one-click demo gallery
+      - ./datasets/Input:/app/datasets/Input:ro
