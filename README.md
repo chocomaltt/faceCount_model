@@ -41,7 +41,10 @@ Event participant counting and gender classification powered by a **923 KB dynam
 │   └── quantization.ipynb            # TFLite dynamic-range quantization
 ├── requirements-edge.txt      # Minimal production runtime dependencies (6 packages)
 ├── DockerFile                 # python:3.12-slim edge image
-└── docker-compose.yaml        # 1.5 GB memory-capped container setup
+├── docker-compose.yaml        # Local 1.5 GB memory-capped container setup
+├── docker-compose.prod.yaml   # Production Compose file (pulls from GHCR)
+└── .github/workflows/
+    └── docker-publish.yml     # CI/CD: build, /api/health smoke test & push to GHCR
 ```
 
 ---
@@ -69,6 +72,26 @@ docker compose up --build
 ```
 
 The container uses `python:3.12-slim`, installs only `requirements-edge.txt` (no TensorFlow/Keras), runs a single Uvicorn worker, and enforces `mem_limit: 1536m`.
+
+### 3. Pull Prebuilt Image from GHCR (GitHub Actions)
+
+No GitHub Secrets are required. Pushing to `main` (or a `v*` tag, or triggering **Actions -> Build & Publish Docker Image -> Run workflow**) automatically builds `DockerFile`, smoke-tests `GET /api/health` under production container hardening, and publishes the image to GitHub Container Registry (`ghcr.io/chocomaltt/facecount_model`).
+
+Pull and run directly:
+
+```bash
+docker pull ghcr.io/chocomaltt/facecount_model:latest
+docker run -d --name face_count -p 5000:5000 --memory 1536m ghcr.io/chocomaltt/facecount_model:latest
+```
+
+Or run with the hardened production Compose file:
+
+```bash
+docker compose -f docker-compose.prod.yaml pull
+docker compose -f docker-compose.prod.yaml up -d
+```
+
+> **Note**: On the first publish, make the package **Public** in GitHub (**Packages -> facecount_model -> Package settings -> Change visibility**) so anyone can `docker pull` without authenticating.
 
 ---
 
