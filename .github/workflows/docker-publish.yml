@@ -1,0 +1,141 @@
+name: Build & Publish Docker Image
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: docker-publish-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+env:
+  REGISTRY: ghcr.io
+  TARGET_PLATFORM: linux/amd64
+
+jobs:
+  build-and-publish:
+    name: Build, Smoke Test & Push to GHCR
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+
+      - name: Derive lowercase image name
+        id: image
+        run: |
+          IMAGE_NAME="${REGISTRY}/${GITHUB_REPOSITORY,,}"
+          echo "name=${IMAGE_NAME}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@b5ca514318bd6ebc0f2fcd4d961f5163353702b2 # v3.10.0
+
+      - name: Build Docker image for smoke test
+        uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6.18.0
+        with:
+          context: .
+          file: ./DockerFile
+          platforms: ${{ env.TARGET_PLATFORM }}
+          load: true
+          push: false
+          tags: ${{ steps.image.outputs.name }}:ci-test
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Smoke-test hardened container (/api/health)
+        env:
+          TEST_IMAGE: ${{ steps.image.outputs.name }}:ci-test
+        run: |
+          set -euo pipefail
+          CONTAINER_NAME="face_count_smoke"
+          cleanup() {
+            docker rm -f "$CONTAINER_NAME" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+
+          docker run -d \
+            --name "$CONTAINER_NAME" \
+            --init \
+            -p 127.0.0.1:5000:5000 \
+            --memory 1536m \
+            --read-only \
+            --tmpfs /tmp:noexec,nosuid \
+            --cap-drop ALL \
+            --security-opt no-new-privileges:true \
+            "$TEST_IMAGE"
+
+          for i in $(seq 1 30); do
+            if RESPONSE=$(curl -fsS --max-time 5 http://127.0.0.1:5000/api/health 2>/dev/null); then
+              echo "Health response: $RESPONSE"
+              echo "$RESPONSE" | python3 -c "import json, sys; data = json.load(sys.stdin); assert data.get('status') == 'ready', data"
+              echo "Smoke test passed."
+              exit 0
+            fi
+            sleep 1
+          done
+
+          echo "::error::Smoke test failed. Container logs:"
+          docker logs "$CONTAINER_NAME" || true
+          exit 1
+
+      - name: Log in to GitHub Container Registry
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@9780b0c442fcf1117581e025ba620aa192d08858 # v3.3.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract Docker metadata (tags & labels)
+        id: meta
+        if: github.event_name != 'pull_request'
+        uses: docker/metadata-action@902fa8ec7d6ecbf8d84d538b9b233a330e425804 # v5.5.1
+        with:
+          images: ${{ steps.image.outputs.name }}
+          tags: |
+            type=sha,prefix=sha-
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Push tested image to GHCR
+        id: push
+        if: github.event_name != 'pull_request'
+        uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6.18.0
+        with:
+          context: .
+          file: ./DockerFile
+          platforms: ${{ env.TARGET_PLATFORM }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+
+      - name: Publish pull instructions to Job Summary
+        if: github.event_name != 'pull_request'
+        env:
+          IMAGE_NAME: ${{ steps.image.outputs.name }}
+          IMAGE_DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          {
+            echo "### Published Docker Image"
+            echo ""
+            echo '```bash'
+            echo "docker pull ${IMAGE_NAME}:latest"
+            echo "# Or pin to this exact build digest:"
+            echo "docker pull ${IMAGE_NAME}@${IMAGE_DIGEST}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

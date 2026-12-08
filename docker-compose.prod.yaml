@@ -1,0 +1,43 @@
+services:
+  face_count:
+    image: ${IMAGE_NAME:-ghcr.io/chocomaltt/facecount_model:latest}
+    container_name: face_count
+    restart: unless-stopped
+    init: true
+    ports:
+      - "${HOST_PORT:-5000}:5000"
+    mem_limit: 1536m
+    read_only: true
+    tmpfs:
+      - /tmp:noexec,nosuid
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      - PORT=5000
+      - OPENCV_OPENCL_DEVICE=disabled
+      - TFLITE_NUM_THREADS=2
+      - MAX_IMAGE_DIM=1600
+      - MAX_BATCH_FILES=20
+      - MAX_UPLOAD_MB=15
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import json, urllib.request; data = json.loads(urllib.request.urlopen('http://127.0.0.1:5000/api/health', timeout=5).read()); assert data.get('status') == 'ready'",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    # Note: Do NOT bind-mount an empty directory over /app/datasets/Input,
+    # as that would shadow the bundled haarcascade_frontalface_default.xml.
+    # To enable demo samples on the VPS, mount individual image files instead.
