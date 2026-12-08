@@ -12,17 +12,21 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libglib2.0-0 \
     libgomp1 \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --system appuser \
+    && useradd --system --gid appuser --no-create-home --shell /usr/sbin/nologin appuser
 
 WORKDIR /app
 
 COPY requirements-edge.txt .
 RUN pip install --no-cache-dir -r requirements-edge.txt
 
-COPY app/ ./app/
-COPY static/ ./static/
-COPY saved_model/model_gender_dynamic.tflite ./saved_model/model_gender_dynamic.tflite
-COPY datasets/Input/haarcascade_frontalface_default.xml ./datasets/Input/haarcascade_frontalface_default.xml
+COPY --chown=appuser:appuser app/ ./app/
+COPY --chown=appuser:appuser static/ ./static/
+COPY --chown=appuser:appuser saved_model/model_gender_dynamic.tflite ./saved_model/model_gender_dynamic.tflite
+COPY --chown=appuser:appuser datasets/Input/haarcascade_frontalface_default.xml ./datasets/Input/haarcascade_frontalface_default.xml
+
+USER appuser
 
 EXPOSE 5000
 
