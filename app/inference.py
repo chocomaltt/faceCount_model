@@ -3,10 +3,12 @@ Edge-optimized face detection and gender classification engine.
 
 Designed for memory-constrained edge devices (<= 2 GB RAM):
 - Uses LiteRT (ai_edge_litert) dynamic-range quantized TFLite model (~923 KB).
+- Uses OpenCV YuNet ONNX face detector (~228 KB) via cv2.FaceDetectorYN for
+  accurate frontal & angled face detection with built-in NMS.
 - Processes images sequentially under a lock to avoid concurrent RAM spikes
-  and ensure thread-safe TFLite interpreter access.
-- Downscales oversized photos before Haar Cascade detection to prevent
-  massive integral-image allocations (e.g., 24 MP -> ~2 MP).
+  and ensure thread-safe detector/interpreter access.
+- Downscales oversized photos before YuNet detection to keep CPU latency and
+  RAM usage flat (e.g., 24 MP -> ~2 MP).
 - Keeps fixed (1, 150, 150, 3) tensor shape to avoid XNNPACK arena reallocation.
 """
 
@@ -70,23 +72,31 @@ class EdgeGenderCounter:
     def __init__(
         self,
         model_path: str | Path,
-        cascade_path: str | Path,
+        detector_path: str | Path,
         max_dimension: int = 1600,
         preview_max_dimension: int = 1280,
         jpeg_quality: int = 84,
         num_threads: int = 2,
+        score_threshold: float = 0.65,
+        nms_threshold: float = 0.3,
+        crop_padding: float = 0.25,
+        input_scale: float = 1.0 / 255.0,
     ) -> None:
         self.model_path = Path(model_path)
-        self.cascade_path = Path(cascade_path)
+        self.detector_path = Path(detector_path)
         self.max_dimension = max_dimension
         self.preview_max_dimension = preview_max_dimension
         self.jpeg_quality = jpeg_quality
         self.num_threads = num_threads
+        self.default_score_threshold = score_threshold
+        self.nms_threshold = nms_threshold
+        self.crop_padding = crop_padding
+        self.input_scale = input_scale
 
         if not self.model_path.exists():
             raise FileNotFoundError(f"TFLite model not found: {self.model_path}")
-        if not self.cascade_path.exists():
-            raise FileNotFoundError(f"Haar cascade not found: {self.cascade_path}")
+        if not self.detector_path.exists():
+            raise FileNotFoundError(f"YuNet detector not found: {self.detector_path}")
 
         self._lock = threading.Lock()
         self._interpreter = Interpreter(
@@ -102,13 +112,24 @@ class EdgeGenderCounter:
         self._input_height = int(input_details["shape"][1])
         self._input_width = int(input_details["shape"][2])
 
-        self._cascade = cv2.CascadeClassifier(str(self.cascade_path))
-        if self._cascade.empty():
-            raise RuntimeError(f"Failed to load Haar cascade from {self.cascade_path}")
+        self._detector = cv2.FaceDetectorYN.create(
+            model=str(self.detector_path),
+            config="",
+            input_size=(320, 320),
+            score_threshold=self.default_score_threshold,
+            nms_threshold=self.nms_threshold,
+            top_k=5000,
+        )
+        if self._detector is None:
+            raise RuntimeError(f"Failed to load YuNet detector from {self.detector_path}")
 
     @property
     def model_size_kb(self) -> float:
         return round(self.model_path.stat().st_size / 1024.0, 1)
+
+    @property
+    def detector_size_kb(self) -> float:
+        return round(self.detector_path.stat().st_size / 1024.0, 1)
 
     @property
     def input_shape(self) -> list[int]:
@@ -132,7 +153,10 @@ class EdgeGenderCounter:
             (self._input_width, self._input_height),
             interpolation=cv2.INTER_AREA,
         )
-        tensor_in = (face_resized.astype(np.float32) * (1.0 / 255.0))[np.newaxis, ...]
+        tensor_in = face_resized.astype(np.float32)
+        if self.input_scale != 1.0:
+            tensor_in = tensor_in * self.input_scale
+        tensor_in = tensor_in[np.newaxis, ...]
 
         self._interpreter.set_tensor(self._in_idx, tensor_in)
         self._interpreter.invoke()
@@ -231,10 +255,10 @@ class EdgeGenderCounter:
         self,
         raw_bytes: bytes,
         filename: str = "image.jpg",
-        min_neighbors: int = 7,
+        score_threshold: float | None = None,
         min_confidence: float = 0.0,
     ) -> ImageInferenceResult:
-        """Decode, detect faces, classify gender, annotate, and encode a single image."""
+        """Decode, detect faces with YuNet, classify gender, annotate, and encode a single image."""
         t_start = time.perf_counter()
 
         buf = np.frombuffer(raw_bytes, dtype=np.uint8)
@@ -249,26 +273,43 @@ class EdgeGenderCounter:
             del image
         proc_h, proc_w = work_img.shape[:2]
 
-        gray = cv2.cvtColor(work_img, cv2.COLOR_BGR2GRAY)
-        min_neighbors = max(3, min(12, int(min_neighbors)))
+        det_thresh = (
+            self.default_score_threshold
+            if score_threshold is None
+            else max(0.3, min(0.95, float(score_threshold)))
+        )
 
         male_count = 0
         female_count = 0
         face_details: list[dict[str, Any]] = []
 
-        # Serialize detection + TFLite invocation to keep peak RAM flat on 2 GB edge devices
+        # Serialize YuNet detection + TFLite invocation to keep peak RAM flat on 2 GB edge devices
         with self._lock:
-            faces = self._cascade.detectMultiScale(
-                gray,
-                scaleFactor=1.1,
-                minNeighbors=min_neighbors,
-                minSize=(24, 24),
-            )
-            del gray
+            self._detector.setInputSize((proc_w, proc_h))
+            self._detector.setScoreThreshold(det_thresh)
+            _, raw_faces = self._detector.detect(work_img)
 
-            for (x, y, w, h) in faces:
-                x_i, y_i, w_i, h_i = int(x), int(y), int(w), int(h)
-                face_roi = work_img[y_i : y_i + h_i, x_i : x_i + w_i]
+            detected = [] if raw_faces is None else raw_faces
+            for det in detected:
+                fx, fy, fw, fh = float(det[0]), float(det[1]), float(det[2]), float(det[3])
+                det_score = float(det[-1])
+
+                x_i = max(0, int(round(fx)))
+                y_i = max(0, int(round(fy)))
+                x2_i = min(proc_w, int(round(fx + fw)))
+                y2_i = min(proc_h, int(round(fy + fh)))
+                w_i = x2_i - x_i
+                h_i = y2_i - y_i
+                if w_i < 16 or h_i < 16:
+                    continue
+
+                pad_x = fw * self.crop_padding
+                pad_y = fh * self.crop_padding
+                cx1 = max(0, int(round(fx - pad_x)))
+                cy1 = max(0, int(round(fy - pad_y)))
+                cx2 = min(proc_w, int(round(fx + fw + pad_x)))
+                cy2 = min(proc_h, int(round(fy + fh + pad_y)))
+                face_roi = work_img[cy1:cy2, cx1:cx2]
                 if face_roi.size == 0:
                     continue
 
@@ -288,6 +329,7 @@ class EdgeGenderCounter:
                         "label": label,
                         "confidence": round(confidence, 4),
                         "box": [x_i, y_i, w_i, h_i],
+                        "detection_score": round(det_score, 4),
                     }
                 )
 

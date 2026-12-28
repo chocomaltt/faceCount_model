@@ -25,8 +25,8 @@
 
     modeButtons: document.querySelectorAll(".mode-btn"),
     modeHelpText: document.getElementById("modeHelpText"),
-    minNeighborsSlider: document.getElementById("minNeighborsSlider"),
-    minNeighborsValue: document.getElementById("minNeighborsValue"),
+    scoreThresholdSlider: document.getElementById("scoreThresholdSlider"),
+    scoreThresholdValue: document.getElementById("scoreThresholdValue"),
     minConfidenceSlider: document.getElementById("minConfidenceSlider"),
     minConfidenceValue: document.getElementById("minConfidenceValue"),
 
@@ -104,10 +104,10 @@
   }
 
   function buildQueryString() {
-    const minNeighbors = Number(el.minNeighborsSlider.value) || 7;
+    const scoreThreshold = Number(el.scoreThresholdSlider.value) || 0.65;
     const minConfidence = (Number(el.minConfidenceSlider.value) || 0) / 100.0;
     return new URLSearchParams({
-      min_neighbors: String(minNeighbors),
+      score_threshold: scoreThreshold.toFixed(2),
       min_confidence: minConfidence.toFixed(2),
     }).toString();
   }
@@ -598,8 +598,8 @@
     });
   });
 
-  el.minNeighborsSlider.addEventListener("input", () => {
-    el.minNeighborsValue.textContent = el.minNeighborsSlider.value;
+  el.scoreThresholdSlider.addEventListener("input", () => {
+    el.scoreThresholdValue.textContent = Number(el.scoreThresholdSlider.value).toFixed(2);
   });
 
   el.minConfidenceSlider.addEventListener("input", () => {

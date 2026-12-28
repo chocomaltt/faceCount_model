@@ -9,6 +9,7 @@ class FaceDetail(BaseModel):
     label: str
     confidence: float
     box: list[int]
+    detection_score: float | None = None
 
 
 class ImageResultResponse(BaseModel):

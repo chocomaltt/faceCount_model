@@ -4,6 +4,9 @@ __pycache__
 *.pyc
 faceCount/
 notebooks/
+wandb/
+.env
+credentials.json
 datasets/Training/
 datasets/Validation/
 saved_model/*.h5

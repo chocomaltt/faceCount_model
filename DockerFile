@@ -24,7 +24,7 @@ RUN pip install --no-cache-dir -r requirements-edge.txt
 COPY --chown=appuser:appuser app/ ./app/
 COPY --chown=appuser:appuser static/ ./static/
 COPY --chown=appuser:appuser saved_model/model_gender_dynamic.tflite ./saved_model/model_gender_dynamic.tflite
-COPY --chown=appuser:appuser datasets/Input/haarcascade_frontalface_default.xml ./datasets/Input/haarcascade_frontalface_default.xml
+COPY --chown=appuser:appuser saved_model/face_detection_yunet_2023mar.onnx ./saved_model/face_detection_yunet_2023mar.onnx
 
 USER appuser
 

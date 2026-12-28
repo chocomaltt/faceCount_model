@@ -14,7 +14,17 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.config import CASCADE_PATH, MAX_IMAGE_DIM, MODEL_PATH, NUM_THREADS, PORT, STATIC_DIR
+from app.config import (
+    DEFAULT_DET_SCORE_THRESHOLD,
+    DETECTOR_NMS_THRESHOLD,
+    DETECTOR_PATH,
+    MAX_IMAGE_DIM,
+    MODEL_INPUT_SCALE,
+    MODEL_PATH,
+    NUM_THREADS,
+    PORT,
+    STATIC_DIR,
+)
 from app.inference import EdgeGenderCounter, release_memory
 from app.routers import predict, system
 
@@ -23,9 +33,12 @@ from app.routers import predict, system
 async def lifespan(application: FastAPI):
     application.state.engine = EdgeGenderCounter(
         model_path=MODEL_PATH,
-        cascade_path=CASCADE_PATH,
+        detector_path=DETECTOR_PATH,
         max_dimension=MAX_IMAGE_DIM,
         num_threads=NUM_THREADS,
+        score_threshold=DEFAULT_DET_SCORE_THRESHOLD,
+        nms_threshold=DETECTOR_NMS_THRESHOLD,
+        input_scale=MODEL_INPUT_SCALE,
     )
     yield
     application.state.engine = None
@@ -36,7 +49,7 @@ app = FastAPI(
     title="FaceCount Edge AI",
     description=(
         "Event participant gender counting powered by a dynamic-range quantized "
-        "TFLite CNN (923 KB) and OpenCV Haar Cascade, architected for <= 2 GB RAM edge devices."
+        "TFLite CNN (923 KB) and OpenCV YuNet ONNX face detector (228 KB), architected for <= 2 GB RAM edge devices."
     ),
     version="2.0.0",
     lifespan=lifespan,
