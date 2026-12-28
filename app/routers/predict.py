@@ -7,7 +7,7 @@ from dataclasses import asdict
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 
-from app.config import MAX_BATCH_FILES
+from app.config import DEFAULT_DET_SCORE_THRESHOLD, MAX_BATCH_FILES
 from app.dependencies import get_engine, read_upload_limited
 from app.inference import EdgeGenderCounter, get_process_memory_mb, release_memory
 from app.schemas import (
@@ -24,7 +24,12 @@ router = APIRouter()
 @router.post("/api/predict", response_model=ImageResultResponse, tags=["Inference"])
 async def predict_single(
     file: UploadFile = File(..., description="Single event image (JPEG, PNG, WebP)"),
-    min_neighbors: int = Query(default=7, ge=3, le=12, description="Haar cascade minNeighbors"),
+    score_threshold: float = Query(
+        default=DEFAULT_DET_SCORE_THRESHOLD,
+        ge=0.3,
+        le=0.95,
+        description="YuNet face detection confidence threshold",
+    ),
     min_confidence: float = Query(default=0.0, ge=0.0, le=0.99, description="Minimum gender confidence"),
     engine: EdgeGenderCounter = Depends(get_engine),
 ):
@@ -37,7 +42,7 @@ async def predict_single(
             engine.predict_bytes,
             raw,
             file.filename or "upload.jpg",
-            min_neighbors,
+            score_threshold,
             min_confidence,
         )
     except ValueError as exc:
@@ -53,7 +58,12 @@ async def predict_single(
 @router.post("/api/predict/batch", response_model=BatchPredictResponse, tags=["Inference"])
 async def predict_batch_sequential(
     files: list[UploadFile] = File(..., description="Multiple event images processed sequentially"),
-    min_neighbors: int = Query(default=7, ge=3, le=12, description="Haar cascade minNeighbors"),
+    score_threshold: float = Query(
+        default=DEFAULT_DET_SCORE_THRESHOLD,
+        ge=0.3,
+        le=0.95,
+        description="YuNet face detection confidence threshold",
+    ),
     min_confidence: float = Query(default=0.0, ge=0.0, le=0.99, description="Minimum gender confidence"),
     engine: EdgeGenderCounter = Depends(get_engine),
 ):
@@ -87,7 +97,7 @@ async def predict_batch_sequential(
                 engine.predict_bytes,
                 raw,
                 fname,
-                min_neighbors,
+                score_threshold,
                 min_confidence,
             )
             del raw

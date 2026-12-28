@@ -38,6 +38,4 @@ services:
       timeout: 10s
       retries: 3
       start_period: 15s
-    # Note: Do NOT bind-mount an empty directory over /app/datasets/Input,
-    # as that would shadow the bundled haarcascade_frontalface_default.xml.
-    # To enable demo samples on the VPS, mount individual image files instead.
+    # Note: To enable bundled demo samples on the VPS, mount individual image files into /app/datasets/Input.

@@ -12,12 +12,16 @@ SAMPLES_DIR = BASE_DIR / "datasets" / "Input"
 MODEL_PATH = Path(
     os.getenv("MODEL_FILE", str(BASE_DIR / "saved_model" / "model_gender_dynamic.tflite"))
 )
-CASCADE_PATH = Path(
+# Default [0, 1] RGB scaling for augmented models; override via MODEL_INPUT_SCALE if needed
+MODEL_INPUT_SCALE = float(os.getenv("MODEL_INPUT_SCALE", str(1.0 / 255.0)))
+DETECTOR_PATH = Path(
     os.getenv(
-        "CASCADE_FILE",
-        str(BASE_DIR / "datasets" / "Input" / "haarcascade_frontalface_default.xml"),
+        "DETECTOR_FILE",
+        str(BASE_DIR / "saved_model" / "face_detection_yunet_2023mar.onnx"),
     )
 )
+DEFAULT_DET_SCORE_THRESHOLD = float(os.getenv("DETECTOR_SCORE_THRESHOLD", "0.65"))
+DETECTOR_NMS_THRESHOLD = float(os.getenv("DETECTOR_NMS_THRESHOLD", "0.3"))
 
 # Edge memory & upload guardrails (<= 2 GB RAM target)
 MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "15"))

@@ -5,3 +5,7 @@ datasets/Input/*.png
 __pycache__/
 *.py[cod]
 faceCount/
+wandb/
+.env
+credentials.json
+

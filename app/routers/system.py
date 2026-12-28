@@ -11,7 +11,13 @@ import cv2
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import Response
 
-from app.config import CURATED_SAMPLES, MAX_BATCH_FILES, MAX_UPLOAD_MB, SAMPLES_DIR
+from app.config import (
+    CURATED_SAMPLES,
+    DEFAULT_DET_SCORE_THRESHOLD,
+    MAX_BATCH_FILES,
+    MAX_UPLOAD_MB,
+    SAMPLES_DIR,
+)
 from app.dependencies import get_engine
 from app.inference import EdgeGenderCounter, get_process_memory_mb
 from app.schemas import ImageResultResponse
@@ -39,7 +45,8 @@ async def health(engine: EdgeGenderCounter = Depends(get_engine)) -> dict[str, A
             "quantization": "Dynamic-Range Quantized TFLite",
             "size_kb": engine.model_size_kb,
             "input_shape": engine.input_shape,
-            "detector": "OpenCV Haar Cascade (frontalface_default)",
+            "detector": "OpenCV YuNet (face_detection_yunet_2023mar.onnx)",
+            "detector_size_kb": engine.detector_size_kb,
         },
         "edge_config": {
             "processing_mode": "sequential_per_image",
@@ -103,7 +110,7 @@ async def sample_thumbnail(sample_id: str) -> Response:
 @router.post("/samples/{sample_id}/predict", response_model=ImageResultResponse, tags=["Demo Samples"])
 async def predict_sample(
     sample_id: str,
-    min_neighbors: int = Query(default=7, ge=3, le=12),
+    score_threshold: float = Query(default=DEFAULT_DET_SCORE_THRESHOLD, ge=0.3, le=0.95),
     min_confidence: float = Query(default=0.0, ge=0.0, le=0.99),
     engine: EdgeGenderCounter = Depends(get_engine),
 ):
@@ -114,7 +121,7 @@ async def predict_sample(
             engine.predict_bytes,
             raw,
             item["filename"],
-            min_neighbors,
+            score_threshold,
             min_confidence,
         )
     except ValueError as exc:
