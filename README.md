@@ -6,9 +6,9 @@ Event participant counting and gender classification powered by a **923 KB dynam
 
 ## Highlights
 
-- **92% Model Compression + YuNet Detection**: Dynamic-range quantized from an `11.2 MB` Keras/H5 CNN down to a `923 KB` LiteRT (`ai_edge_litert`) model with XNNPACK CPU acceleration, paired with OpenCV's lightweight **YuNet ONNX (`228 KB`)** detector (`cv2.FaceDetectorYN`) for accurate frontal & angled face detection with built-in NMS — no heavy TensorFlow runtime required in production.
+- **75% Smaller Model + YuNet Detection**: Dynamic-range quantized from `3.7 MB` of Keras float32 weights down to a `923 KB` LiteRT (`ai_edge_litert`) model with XNNPACK CPU acceleration (the `11.2 MB` H5 file also stores optimizer state, so it is not a fair baseline), paired with OpenCV's lightweight **YuNet ONNX (`228 KB`)** detector (`cv2.FaceDetectorYN`) for accurate frontal & angled face detection with built-in NMS — no heavy TensorFlow runtime required in production.
 - **Sequential Edge Pipeline**: Single and multi-image uploads are decoded and processed strictly one frame at a time with automatic `1600px` downscaling, fixed `(1, 150, 150, 3)` tensor allocation, and a thread-safe inference lock to prevent OOM spikes on 2 GB RAM hardware.
-- **Measured Footprint**: ~`103 MB` idle RSS RAM and ~`242–248 MB` peak RSS RAM across multi-image batches (including 24 MP DSLR photos) under a single Uvicorn worker.
+- **Measured Footprint**: ~`105 MB` idle RSS RAM, ~`450 MB` peak during a 20-photo batch (including 24 MP DSLR photos), and ~`540 MB` peak with four uploads at once, under a single Uvicorn worker.
 - **Interactive Portfolio Interface**: Monochrome web UI served directly by FastAPI (zero separate Node.js server overhead), supporting drag-and-drop single/multi-image uploads, live streaming vs. batch API modes, detection tuning, one-click demo samples, lightbox inspection, and CSV/JSON report export.
 
 ---
