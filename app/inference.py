@@ -79,7 +79,8 @@ class EdgeGenderCounter:
         num_threads: int = 2,
         score_threshold: float = 0.65,
         nms_threshold: float = 0.3,
-        crop_padding: float = 0.25,
+        # The classifier was trained on tight face crops, so padding lowers its accuracy.
+        crop_padding: float = 0.0,
         input_scale: float = 1.0 / 255.0,
     ) -> None:
         self.model_path = Path(model_path)
