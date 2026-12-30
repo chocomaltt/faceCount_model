@@ -1,0 +1,1250 @@
+{
+  "report_version": "2.1.0",
+  "task_id": "T4_INDEPENDENT_QA_AND_BENCHMARK_EVAL",
+  "evaluator_agent": "05. Independent Evaluator & QA Agent",
+  "generated_at_utc": "2026-12-29T02:37:28.223466+00:00",
+  "total_eval_wall_seconds": 41.88,
+  "verdict": "PASS",
+  "all_gates_passed": true,
+  "gates_passed_count": 23,
+  "gates_total_count": 23,
+  "artifacts": {
+    "facecount_tflite": {
+      "path": "saved_model/facecount.tflite",
+      "size_bytes": 1616240,
+      "size_kb": 1578.36,
+      "size_mb": 1.5414,
+      "sha256": "e2e3045f70be029e81097508ff8c0339b16315c7eb573fc6cb427eda7943c59d",
+      "matches_metadata_sha256": true
+    },
+    "rollback_legacy_tflite": {
+      "path": "saved_model/model_gender_dynamic.tflite",
+      "size_bytes": 945152,
+      "sha256": "5a6334643d6adf554465973c74c9e54ec1036c4d8f3c7eda8efdded4f41feaf4",
+      "untouched_verified": true
+    },
+    "yunet_onnx": {
+      "path": "saved_model/face_detection_yunet_2023mar.onnx",
+      "size_bytes": 232589,
+      "size_kb": 227.14
+    },
+    "data_contract_sha256": "1fd8a34220bc9197bc135d5be50636c4f57a43ff3e54e228d7613629b2eddf19",
+    "split_manifest_sha256": "408904955638a49c96a14f39bc221411d6392300347276d47863f5b695e63441"
+  },
+  "quantization_parity": {
+    "source": "saved_model/facecount_metadata.json (SHA-256 independently verified against saved_model/facecount.tflite)",
+    "num_compared": 11649,
+    "flip_count": 36,
+    "flip_rate": 0.00309,
+    "flip_rate_pct": 0.309,
+    "ece_delta_litert_minus_keras": -0.000815,
+    "independent_val_acc_diff_vs_metadata": 0.0
+  },
+  "validation_metrics": {
+    "litert_full_validation_independent": {
+      "num_samples": 11649,
+      "accuracy": 0.975449,
+      "accuracy_pct": 97.5449,
+      "female_precision": 0.973734,
+      "female_recall": 0.977401,
+      "female_f1": 0.975564,
+      "male_precision": 0.977186,
+      "male_recall": 0.973485,
+      "male_f1": 0.975332,
+      "subgroup_recall_gap": 0.003916,
+      "subgroup_recall_gap_pct": 0.3916,
+      "ece_15bin": 0.025047,
+      "confusion_matrix": {
+        "female_pred_female": 5709,
+        "female_pred_male": 132,
+        "male_pred_female": 154,
+        "male_pred_male": 5654
+      },
+      "max_softmax_sum_error": 1.2e-07,
+      "eval_wall_seconds": 21.8
+    },
+    "disaggregated_validation_slices": {
+      "by_resolution_min_side": {
+        "low_le_81px": {
+          "num_samples": 4551,
+          "accuracy": 0.973632,
+          "accuracy_pct": 97.3632,
+          "female_precision": 0.967063,
+          "female_recall": 0.977798,
+          "female_f1": 0.972401,
+          "male_precision": 0.979704,
+          "male_recall": 0.969862,
+          "male_f1": 0.974758,
+          "subgroup_recall_gap": 0.007936,
+          "subgroup_recall_gap_pct": 0.7936,
+          "ece_15bin": 0.027583,
+          "confusion_matrix": {
+            "female_pred_female": 2114,
+            "female_pred_male": 48,
+            "male_pred_female": 72,
+            "male_pred_male": 2317
+          }
+        },
+        "mid_82_to_85px": {
+          "num_samples": 3650,
+          "accuracy": 0.97589,
+          "accuracy_pct": 97.589,
+          "female_precision": 0.973889,
+          "female_recall": 0.977146,
+          "female_f1": 0.975515,
+          "male_precision": 0.977838,
+          "male_recall": 0.974677,
+          "male_f1": 0.976255,
+          "subgroup_recall_gap": 0.002469,
+          "subgroup_recall_gap_pct": 0.2469,
+          "ece_15bin": 0.024927,
+          "confusion_matrix": {
+            "female_pred_female": 1753,
+            "female_pred_male": 41,
+            "male_pred_female": 47,
+            "male_pred_male": 1809
+          }
+        },
+        "high_gt_85px": {
+          "num_samples": 3448,
+          "accuracy": 0.977378,
+          "accuracy_pct": 97.7378,
+          "female_precision": 0.981353,
+          "female_recall": 0.977188,
+          "female_f1": 0.979266,
+          "male_precision": 0.972629,
+          "male_recall": 0.977607,
+          "male_f1": 0.975112,
+          "subgroup_recall_gap": 0.000419,
+          "subgroup_recall_gap_pct": 0.0419,
+          "ece_15bin": 0.028293,
+          "confusion_matrix": {
+            "female_pred_female": 1842,
+            "female_pred_male": 43,
+            "male_pred_female": 35,
+            "male_pred_male": 1528
+          }
+        }
+      },
+      "by_lighting_luma": {
+        "dark_le_125.2": {
+          "num_samples": 3879,
+          "accuracy": 0.976283,
+          "accuracy_pct": 97.6283,
+          "female_precision": 0.973318,
+          "female_recall": 0.973318,
+          "female_f1": 0.973318,
+          "male_precision": 0.978654,
+          "male_recall": 0.978654,
+          "male_f1": 0.978654,
+          "subgroup_recall_gap": 0.005336,
+          "subgroup_recall_gap_pct": 0.5336,
+          "ece_15bin": 0.026152,
+          "confusion_matrix": {
+            "female_pred_female": 1678,
+            "female_pred_male": 46,
+            "male_pred_female": 46,
+            "male_pred_male": 2109
+          }
+        },
+        "mid_125.2_to_145.7": {
+          "num_samples": 3891,
+          "accuracy": 0.977384,
+          "accuracy_pct": 97.7384,
+          "female_precision": 0.976519,
+          "female_recall": 0.978517,
+          "female_f1": 0.977517,
+          "male_precision": 0.978261,
+          "male_recall": 0.97624,
+          "male_f1": 0.977249,
+          "subgroup_recall_gap": 0.002277,
+          "subgroup_recall_gap_pct": 0.2277,
+          "ece_15bin": 0.027038,
+          "confusion_matrix": {
+            "female_pred_female": 1913,
+            "female_pred_male": 42,
+            "male_pred_female": 46,
+            "male_pred_male": 1890
+          }
+        },
+        "bright_gt_145.7": {
+          "num_samples": 3879,
+          "accuracy": 0.972673,
+          "accuracy_pct": 97.2673,
+          "female_precision": 0.97156,
+          "female_recall": 0.979648,
+          "female_f1": 0.975587,
+          "male_precision": 0.974102,
+          "male_recall": 0.963891,
+          "male_f1": 0.96897,
+          "subgroup_recall_gap": 0.015758,
+          "subgroup_recall_gap_pct": 1.5758,
+          "ece_15bin": 0.026033,
+          "confusion_matrix": {
+            "female_pred_female": 2118,
+            "female_pred_male": 44,
+            "male_pred_female": 62,
+            "male_pred_male": 1655
+          }
+        }
+      },
+      "by_confidence_band": {
+        "conf_lt_0.70": {
+          "num_samples": 293,
+          "accuracy": 0.583618,
+          "accuracy_pct": 58.3618,
+          "female_precision": 0.656442,
+          "female_recall": 0.618497,
+          "female_f1": 0.636905,
+          "male_precision": 0.492308,
+          "male_recall": 0.533333,
+          "male_f1": 0.512,
+          "subgroup_recall_gap": 0.085164,
+          "subgroup_recall_gap_pct": 8.5164,
+          "ece_15bin": 0.044765,
+          "confusion_matrix": {
+            "female_pred_female": 107,
+            "female_pred_male": 66,
+            "male_pred_female": 56,
+            "male_pred_male": 64
+          }
+        },
+        "conf_0.70_to_0.85": {
+          "num_samples": 471,
+          "accuracy": 0.794055,
+          "accuracy_pct": 79.4055,
+          "female_precision": 0.84507,
+          "female_recall": 0.877193,
+          "female_f1": 0.860832,
+          "male_precision": 0.637931,
+          "male_recall": 0.573643,
+          "male_f1": 0.604082,
+          "subgroup_recall_gap": 0.30355,
+          "subgroup_recall_gap_pct": 30.355,
+          "ece_15bin": 0.022723,
+          "confusion_matrix": {
+            "female_pred_female": 300,
+            "female_pred_male": 42,
+            "male_pred_female": 55,
+            "male_pred_male": 74
+          }
+        },
+        "conf_0.85_to_0.95": {
+          "num_samples": 1404,
+          "accuracy": 0.964387,
+          "accuracy_pct": 96.4387,
+          "female_precision": 0.968699,
+          "female_recall": 0.989899,
+          "female_f1": 0.979184,
+          "male_precision": 0.936842,
+          "male_recall": 0.824074,
+          "male_f1": 0.876847,
+          "subgroup_recall_gap": 0.165825,
+          "subgroup_recall_gap_pct": 16.5825,
+          "ece_15bin": 0.044481,
+          "confusion_matrix": {
+            "female_pred_female": 1176,
+            "female_pred_male": 12,
+            "male_pred_female": 38,
+            "male_pred_male": 178
+          }
+        },
+        "conf_ge_0.95": {
+          "num_samples": 9481,
+          "accuracy": 0.998207,
+          "accuracy_pct": 99.8207,
+          "female_precision": 0.99879,
+          "female_recall": 0.9971,
+          "female_f1": 0.997944,
+          "male_precision": 0.997757,
+          "male_recall": 0.999064,
+          "male_f1": 0.99841,
+          "subgroup_recall_gap": 0.001964,
+          "subgroup_recall_gap_pct": 0.1964,
+          "ece_15bin": 0.022935,
+          "confusion_matrix": {
+            "female_pred_female": 4126,
+            "female_pred_male": 12,
+            "male_pred_female": 5,
+            "male_pred_male": 5338
+          }
+        }
+      }
+    },
+    "rotated_pm35_end_to_end_slice": {
+      "num_samples": 1200,
+      "accuracy": 0.974167,
+      "accuracy_pct": 97.4167,
+      "female_precision": 0.978151,
+      "female_recall": 0.97,
+      "female_f1": 0.974059,
+      "male_precision": 0.970248,
+      "male_recall": 0.978333,
+      "male_f1": 0.974274,
+      "subgroup_recall_gap": 0.008333,
+      "subgroup_recall_gap_pct": 0.8333,
+      "ece_15bin": 0.03104,
+      "confusion_matrix": {
+        "female_pred_female": 582,
+        "female_pred_male": 18,
+        "male_pred_female": 13,
+        "male_pred_male": 587
+      },
+      "angle_range_deg": [
+        -35.0,
+        35.0
+      ],
+      "seed": 42,
+      "yunet_5pt_detected": 1198,
+      "canonical_transform_fallback": 2,
+      "eval_wall_seconds": 3.56
+    },
+    "headwrap_masked_independent_slice": {
+      "num_samples": 1000,
+      "accuracy": 0.96,
+      "accuracy_pct": 96.0,
+      "female_precision": 0.947471,
+      "female_recall": 0.974,
+      "female_f1": 0.960552,
+      "male_precision": 0.973251,
+      "male_recall": 0.946,
+      "male_f1": 0.959432,
+      "subgroup_recall_gap": 0.028,
+      "subgroup_recall_gap_pct": 2.8,
+      "ece_15bin": 0.029311,
+      "confusion_matrix": {
+        "female_pred_female": 487,
+        "female_pred_male": 13,
+        "male_pred_female": 27,
+        "male_pred_male": 473
+      },
+      "seed": 42,
+      "eval_wall_seconds": 2.43
+    }
+  },
+  "production_cpu_benchmark": {
+    "summary": {
+      "num_images": 24,
+      "threads": 2,
+      "det_score_threshold": 0.62,
+      "mean_ms": 190.84,
+      "p50_ms": 240.7,
+      "p95_ms": 306.29,
+      "max_ms": 314.0,
+      "min_ms": 12.2,
+      "peak_vm_rss_mb": 312.74,
+      "ru_maxrss_mb": 383.41
+    },
+    "per_image": {
+      "Copy_DSC00022.JPG": {
+        "total_faces": 11,
+        "male": 10,
+        "female": 1,
+        "processing_ms": 304.5,
+        "original_size": [
+          6000,
+          4000
+        ],
+        "processed_size": [
+          1600,
+          1067
+        ],
+        "vm_rss_mb": 221.77
+      },
+      "DSC00010.JPG": {
+        "total_faces": 11,
+        "male": 9,
+        "female": 2,
+        "processing_ms": 306.6,
+        "original_size": [
+          4000,
+          6000
+        ],
+        "processed_size": [
+          1067,
+          1600
+        ],
+        "vm_rss_mb": 246.27
+      },
+      "DSC00022.JPG": {
+        "total_faces": 11,
+        "male": 10,
+        "female": 1,
+        "processing_ms": 273.0,
+        "original_size": [
+          6000,
+          4000
+        ],
+        "processed_size": [
+          1600,
+          1067
+        ],
+        "vm_rss_mb": 246.45
+      },
+      "DSC00044.JPG": {
+        "total_faces": 1,
+        "male": 1,
+        "female": 0,
+        "processing_ms": 257.3,
+        "original_size": [
+          4000,
+          6000
+        ],
+        "processed_size": [
+          1067,
+          1600
+        ],
+        "vm_rss_mb": 246.64
+      },
+      "DSC00046.JPG": {
+        "total_faces": 1,
+        "male": 1,
+        "female": 0,
+        "processing_ms": 256.2,
+        "original_size": [
+          4000,
+          6000
+        ],
+        "processed_size": [
+          1067,
+          1600
+        ],
+        "vm_rss_mb": 246.64
+      },
+      "DSC00056.JPG": {
+        "total_faces": 1,
+        "male": 1,
+        "female": 0,
+        "processing_ms": 260.0,
+        "original_size": [
+          4000,
+          6000
+        ],
+        "processed_size": [
+          1067,
+          1600
+        ],
+        "vm_rss_mb": 246.64
+      },
+      "DSC00057.JPG": {
+        "total_faces": 1,
+        "male": 1,
+        "female": 0,
+        "processing_ms": 261.0,
+        "original_size": [
+          4000,
+          6000
+        ],
+        "processed_size": [
+          1067,
+          1600
+        ],
+        "vm_rss_mb": 246.64
+      },
+      "DSC00058.JPG": {
+        "total_faces": 1,
+        "male": 1,
+        "female": 0,
+        "processing_ms": 261.3,
+        "original_size": [
+          4000,
+          6000
+        ],
+        "processed_size": [
+          1067,
+          1600
+        ],
+        "vm_rss_mb": 246.64
+      },
+      "Kelompok 3.jpg": {
+        "total_faces": 4,
+        "male": 3,
+        "female": 1,
+        "processing_ms": 296.7,
+        "original_size": [
+          3024,
+          4032
+        ],
+        "processed_size": [
+          1200,
+          1600
+        ],
+        "vm_rss_mb": 260.2
+      },
+      "Kelompok 3_2.jpg": {
+        "total_faces": 4,
+        "male": 1,
+        "female": 3,
+        "processing_ms": 271.2,
+        "original_size": [
+          3024,
+          4032
+        ],
+        "processed_size": [
+          1200,
+          1600
+        ],
+        "vm_rss_mb": 283.09
+      },
+      "Kelompok3_3.jpg": {
+        "total_faces": 5,
+        "male": 3,
+        "female": 2,
+        "processing_ms": 271.4,
+        "original_size": [
+          3024,
+          4032
+        ],
+        "processed_size": [
+          1200,
+          1600
+        ],
+        "vm_rss_mb": 283.09
+      },
+      "Pas Foto.jpg": {
+        "total_faces": 1,
+        "male": 1,
+        "female": 0,
+        "processing_ms": 132.5,
+        "original_size": [
+          1063,
+          1417
+        ],
+        "processed_size": [
+          1063,
+          1417
+        ],
+        "vm_rss_mb": 283.09
+      },
+      "Screenshot 2024-11-21 132804.png": {
+        "total_faces": 1,
+        "male": 0,
+        "female": 1,
+        "processing_ms": 36.1,
+        "original_size": [
+          433,
+          390
+        ],
+        "processed_size": [
+          433,
+          390
+        ],
+        "vm_rss_mb": 283.27
+      },
+      "Ti-3E.jpg": {
+        "total_faces": 29,
+        "male": 23,
+        "female": 6,
+        "processing_ms": 314.0,
+        "original_size": [
+          3024,
+          4032
+        ],
+        "processed_size": [
+          1200,
+          1600
+        ],
+        "vm_rss_mb": 283.29
+      },
+      "group1.jpg": {
+        "total_faces": 11,
+        "male": 5,
+        "female": 6,
+        "processing_ms": 131.3,
+        "original_size": [
+          1280,
+          853
+        ],
+        "processed_size": [
+          1280,
+          853
+        ],
+        "vm_rss_mb": 283.29
+      },
+      "group2.jpg": {
+        "total_faces": 6,
+        "male": 4,
+        "female": 2,
+        "processing_ms": 177.0,
+        "original_size": [
+          2268,
+          4032
+        ],
+        "processed_size": [
+          900,
+          1600
+        ],
+        "vm_rss_mb": 312.36
+      },
+      "images.jpg": {
+        "total_faces": 1,
+        "male": 1,
+        "female": 0,
+        "processing_ms": 60.7,
+        "original_size": [
+          452,
+          678
+        ],
+        "processed_size": [
+          452,
+          678
+        ],
+        "vm_rss_mb": 312.36
+      },
+      "images.png": {
+        "total_faces": 1,
+        "male": 0,
+        "female": 1,
+        "processing_ms": 12.2,
+        "original_size": [
+          224,
+          224
+        ],
+        "processed_size": [
+          224,
+          224
+        ],
+        "vm_rss_mb": 312.74
+      },
+      "kelompok.jpg": {
+        "total_faces": 5,
+        "male": 5,
+        "female": 0,
+        "processing_ms": 225.2,
+        "original_size": [
+          3024,
+          4032
+        ],
+        "processed_size": [
+          1200,
+          1600
+        ],
+        "vm_rss_mb": 282.68
+      },
+      "rosa.jpg": {
+        "total_faces": 3,
+        "male": 1,
+        "female": 2,
+        "processing_ms": 75.4,
+        "original_size": [
+          512,
+          640
+        ],
+        "processed_size": [
+          512,
+          640
+        ],
+        "vm_rss_mb": 282.68
+      },
+      "rosa2.jpg": {
+        "total_faces": 1,
+        "male": 0,
+        "female": 1,
+        "processing_ms": 66.7,
+        "original_size": [
+          512,
+          640
+        ],
+        "processed_size": [
+          512,
+          640
+        ],
+        "vm_rss_mb": 282.68
+      },
+      "rosa3.jpg": {
+        "total_faces": 1,
+        "male": 0,
+        "female": 1,
+        "processing_ms": 72.0,
+        "original_size": [
+          526,
+          1038
+        ],
+        "processed_size": [
+          526,
+          1038
+        ],
+        "vm_rss_mb": 282.68
+      },
+      "rosa_lagi.png": {
+        "total_faces": 1,
+        "male": 0,
+        "female": 1,
+        "processing_ms": 92.3,
+        "original_size": [
+          1280,
+          720
+        ],
+        "processed_size": [
+          1280,
+          720
+        ],
+        "vm_rss_mb": 282.68
+      },
+      "uwireng_cik.jpg": {
+        "total_faces": 8,
+        "male": 7,
+        "female": 1,
+        "processing_ms": 165.5,
+        "original_size": [
+          2982,
+          1551
+        ],
+        "processed_size": [
+          1600,
+          832
+        ],
+        "vm_rss_mb": 282.68
+      }
+    },
+    "synthetic_rotation_invariance": {
+      "all_passed": true,
+      "details": {
+        "Pas Foto.jpg": {
+          "baseline": {
+            "total_faces": 1,
+            "male": 1,
+            "female": 0
+          },
+          "+35deg": {
+            "total_faces": 1,
+            "male": 1,
+            "female": 0,
+            "recovery_ratio": 1.0,
+            "label_consistency": 1.0,
+            "processing_ms": 211.6,
+            "passed": true
+          },
+          "-35deg": {
+            "total_faces": 1,
+            "male": 1,
+            "female": 0,
+            "recovery_ratio": 1.0,
+            "label_consistency": 1.0,
+            "processing_ms": 182.0,
+            "passed": true
+          },
+          "90deg_CW": {
+            "total_faces": 1,
+            "male": 1,
+            "female": 0,
+            "recovery_ratio": 1.0,
+            "label_consistency": 1.0,
+            "processing_ms": 127.9,
+            "passed": true
+          }
+        },
+        "rosa2.jpg": {
+          "baseline": {
+            "total_faces": 1,
+            "male": 0,
+            "female": 1
+          },
+          "+35deg": {
+            "total_faces": 1,
+            "male": 0,
+            "female": 1,
+            "recovery_ratio": 1.0,
+            "label_consistency": 1.0,
+            "processing_ms": 116.3,
+            "passed": true
+          },
+          "-35deg": {
+            "total_faces": 1,
+            "male": 0,
+            "female": 1,
+            "recovery_ratio": 1.0,
+            "label_consistency": 1.0,
+            "processing_ms": 121.2,
+            "passed": true
+          },
+          "90deg_CW": {
+            "total_faces": 1,
+            "male": 0,
+            "female": 1,
+            "recovery_ratio": 1.0,
+            "label_consistency": 1.0,
+            "processing_ms": 62.9,
+            "passed": true
+          }
+        },
+        "group1.jpg": {
+          "baseline": {
+            "total_faces": 11,
+            "male": 5,
+            "female": 6
+          },
+          "+35deg": {
+            "total_faces": 11,
+            "male": 5,
+            "female": 6,
+            "recovery_ratio": 1.0,
+            "label_consistency": 1.0,
+            "processing_ms": 201.4,
+            "passed": true
+          },
+          "-35deg": {
+            "total_faces": 11,
+            "male": 5,
+            "female": 6,
+            "recovery_ratio": 1.0,
+            "label_consistency": 1.0,
+            "processing_ms": 197.4,
+            "passed": true
+          },
+          "90deg_CW": {
+            "total_faces": 11,
+            "male": 5,
+            "female": 6,
+            "recovery_ratio": 1.0,
+            "label_consistency": 1.0,
+            "processing_ms": 130.8,
+            "passed": true
+          }
+        }
+      }
+    },
+    "zero_tf_keras_loaded": true
+  },
+  "legacy_baseline_benchmark": {
+    "model": "model_gender_dynamic.tflite",
+    "input_shape": [
+      1,
+      150,
+      150,
+      3
+    ],
+    "det_strategy": "single_pass_0deg_0.65_unaligned_bbox_0.25_pad_no_tta",
+    "per_image": {
+      "DSC00022.JPG": {
+        "total_faces": 8,
+        "male": 7,
+        "female": 1,
+        "processing_ms": 205.1
+      },
+      "Copy_DSC00022.JPG": {
+        "total_faces": 8,
+        "male": 8,
+        "female": 0,
+        "processing_ms": 159.6
+      },
+      "DSC00010.JPG": {
+        "total_faces": 11,
+        "male": 6,
+        "female": 5,
+        "processing_ms": 206.4
+      },
+      "Ti-3E.jpg": {
+        "total_faces": 29,
+        "male": 17,
+        "female": 12,
+        "processing_ms": 193.1
+      },
+      "group1.jpg": {
+        "total_faces": 11,
+        "male": 4,
+        "female": 7,
+        "processing_ms": 42.7
+      },
+      "group2.jpg": {
+        "total_faces": 6,
+        "male": 4,
+        "female": 2,
+        "processing_ms": 106.0
+      },
+      "Kelompok 3.jpg": {
+        "total_faces": 4,
+        "male": 2,
+        "female": 2,
+        "processing_ms": 173.0
+      },
+      "kelompok.jpg": {
+        "total_faces": 6,
+        "male": 6,
+        "female": 0,
+        "processing_ms": 130.7
+      },
+      "rosa.jpg": {
+        "total_faces": 3,
+        "male": 2,
+        "female": 1,
+        "processing_ms": 12.5
+      },
+      "rosa2.jpg": {
+        "total_faces": 1,
+        "male": 0,
+        "female": 1,
+        "processing_ms": 9.8
+      },
+      "rosa3.jpg": {
+        "total_faces": 1,
+        "male": 1,
+        "female": 0,
+        "processing_ms": 17.0
+      },
+      "Pas Foto.jpg": {
+        "total_faces": 1,
+        "male": 1,
+        "female": 0,
+        "processing_ms": 45.1
+      }
+    },
+    "peak_vm_rss_mb": 275.4,
+    "ru_maxrss_mb": 369.54
+  },
+  "before_vs_after_real_photos": {
+    "DSC00022.JPG": {
+      "legacy_before": {
+        "total_faces": 8,
+        "male": 7,
+        "female": 1,
+        "processing_ms": 205.1
+      },
+      "upgraded_after": {
+        "total_faces": 11,
+        "male": 10,
+        "female": 1,
+        "processing_ms": 273.0
+      },
+      "delta_faces": 3,
+      "delta_male": 3,
+      "delta_female": 0
+    },
+    "Copy_DSC00022.JPG": {
+      "legacy_before": {
+        "total_faces": 8,
+        "male": 8,
+        "female": 0,
+        "processing_ms": 159.6
+      },
+      "upgraded_after": {
+        "total_faces": 11,
+        "male": 10,
+        "female": 1,
+        "processing_ms": 304.5
+      },
+      "delta_faces": 3,
+      "delta_male": 2,
+      "delta_female": 1
+    },
+    "DSC00010.JPG": {
+      "legacy_before": {
+        "total_faces": 11,
+        "male": 6,
+        "female": 5,
+        "processing_ms": 206.4
+      },
+      "upgraded_after": {
+        "total_faces": 11,
+        "male": 9,
+        "female": 2,
+        "processing_ms": 306.6
+      },
+      "delta_faces": 0,
+      "delta_male": 3,
+      "delta_female": -3
+    },
+    "Ti-3E.jpg": {
+      "legacy_before": {
+        "total_faces": 29,
+        "male": 17,
+        "female": 12,
+        "processing_ms": 193.1
+      },
+      "upgraded_after": {
+        "total_faces": 29,
+        "male": 23,
+        "female": 6,
+        "processing_ms": 314.0
+      },
+      "delta_faces": 0,
+      "delta_male": 6,
+      "delta_female": -6
+    },
+    "group1.jpg": {
+      "legacy_before": {
+        "total_faces": 11,
+        "male": 4,
+        "female": 7,
+        "processing_ms": 42.7
+      },
+      "upgraded_after": {
+        "total_faces": 11,
+        "male": 5,
+        "female": 6,
+        "processing_ms": 131.3
+      },
+      "delta_faces": 0,
+      "delta_male": 1,
+      "delta_female": -1
+    },
+    "group2.jpg": {
+      "legacy_before": {
+        "total_faces": 6,
+        "male": 4,
+        "female": 2,
+        "processing_ms": 106.0
+      },
+      "upgraded_after": {
+        "total_faces": 6,
+        "male": 4,
+        "female": 2,
+        "processing_ms": 177.0
+      },
+      "delta_faces": 0,
+      "delta_male": 0,
+      "delta_female": 0
+    },
+    "Kelompok 3.jpg": {
+      "legacy_before": {
+        "total_faces": 4,
+        "male": 2,
+        "female": 2,
+        "processing_ms": 173.0
+      },
+      "upgraded_after": {
+        "total_faces": 4,
+        "male": 3,
+        "female": 1,
+        "processing_ms": 296.7
+      },
+      "delta_faces": 0,
+      "delta_male": 1,
+      "delta_female": -1
+    },
+    "kelompok.jpg": {
+      "legacy_before": {
+        "total_faces": 6,
+        "male": 6,
+        "female": 0,
+        "processing_ms": 130.7
+      },
+      "upgraded_after": {
+        "total_faces": 5,
+        "male": 5,
+        "female": 0,
+        "processing_ms": 225.2
+      },
+      "delta_faces": -1,
+      "delta_male": -1,
+      "delta_female": 0
+    },
+    "rosa.jpg": {
+      "legacy_before": {
+        "total_faces": 3,
+        "male": 2,
+        "female": 1,
+        "processing_ms": 12.5
+      },
+      "upgraded_after": {
+        "total_faces": 3,
+        "male": 1,
+        "female": 2,
+        "processing_ms": 75.4
+      },
+      "delta_faces": 0,
+      "delta_male": -1,
+      "delta_female": 1
+    },
+    "rosa2.jpg": {
+      "legacy_before": {
+        "total_faces": 1,
+        "male": 0,
+        "female": 1,
+        "processing_ms": 9.8
+      },
+      "upgraded_after": {
+        "total_faces": 1,
+        "male": 0,
+        "female": 1,
+        "processing_ms": 66.7
+      },
+      "delta_faces": 0,
+      "delta_male": 0,
+      "delta_female": 0
+    },
+    "rosa3.jpg": {
+      "legacy_before": {
+        "total_faces": 1,
+        "male": 1,
+        "female": 0,
+        "processing_ms": 17.0
+      },
+      "upgraded_after": {
+        "total_faces": 1,
+        "male": 0,
+        "female": 1,
+        "processing_ms": 72.0
+      },
+      "delta_faces": 0,
+      "delta_male": -1,
+      "delta_female": 1
+    },
+    "Pas Foto.jpg": {
+      "legacy_before": {
+        "total_faces": 1,
+        "male": 1,
+        "female": 0,
+        "processing_ms": 45.1
+      },
+      "upgraded_after": {
+        "total_faces": 1,
+        "male": 1,
+        "female": 0,
+        "processing_ms": 132.5
+      },
+      "delta_faces": 0,
+      "delta_male": 0,
+      "delta_female": 0
+    }
+  },
+  "unittest_suite": {
+    "command": "/home/chocomaltt/Kuliah/faceCount_model/faceCount/bin/python -m unittest discover -s tests -p \"test_*.py\" -v",
+    "exit_code": 0,
+    "tests_run": 18,
+    "passed": 18,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "wall_seconds": 6.49,
+    "all_passed": true
+  },
+  "gates": {
+    "val_accuracy_ge_97_2pct": {
+      "measured": 97.5449,
+      "threshold": ">= 97.2%",
+      "passed": true
+    },
+    "val_female_f1_ge_0_970": {
+      "measured": 0.975564,
+      "threshold": ">= 0.970",
+      "passed": true
+    },
+    "val_male_f1_ge_0_970": {
+      "measured": 0.975332,
+      "threshold": ">= 0.970",
+      "passed": true
+    },
+    "val_subgroup_recall_gap_le_1_5pct": {
+      "measured": 0.3916,
+      "threshold": "<= 1.5%",
+      "passed": true
+    },
+    "rotated_pm35_accuracy_ge_95_5pct": {
+      "measured": 97.4167,
+      "threshold": ">= 95.5%",
+      "passed": true
+    },
+    "headwrap_masked_accuracy_ge_93_0pct": {
+      "measured": 96.0,
+      "threshold": ">= 93.0%",
+      "passed": true
+    },
+    "softmax_sum_parity_within_1e_4": {
+      "measured": 1.2e-07,
+      "threshold": "<= 1e-4",
+      "passed": true
+    },
+    "quantization_flip_rate_lt_1_0pct": {
+      "measured": 0.309,
+      "threshold": "< 1.0%",
+      "passed": true
+    },
+    "model_size_le_5_0mb": {
+      "measured_kb": 1578.36,
+      "threshold": "<= 5120 KB (5.0 MB)",
+      "passed": true
+    },
+    "detector_size_le_500kb": {
+      "measured_kb": 227.14,
+      "threshold": "<= 500 KB",
+      "passed": true
+    },
+    "rollback_artifact_untouched": {
+      "measured_sha256": "5a6334643d6adf554465973c74c9e54ec1036c4d8f3c7eda8efdded4f41feaf4",
+      "threshold": "5a6334643d6adf554465973c74c9e54ec1036c4d8f3c7eda8efdded4f41feaf4",
+      "passed": true
+    },
+    "crowd_dsc00022_and_copy_11_faces_ge_9m": {
+      "measured": {
+        "DSC00022.JPG": "11 (10M/1F)",
+        "Copy_DSC00022.JPG": "11 (10M/1F)"
+      },
+      "threshold": "total==11, male>=9",
+      "passed": true
+    },
+    "crowd_dsc00010_11_faces_ge_9m": {
+      "measured": "11 (9M/2F)",
+      "threshold": "total==11, male>=9",
+      "passed": true
+    },
+    "crowd_ti3e_29_faces_ge_20m_ge_5f": {
+      "measured": "29 (23M/6F)",
+      "threshold": "total==29, male>=20, female>=5",
+      "passed": true
+    },
+    "crowd_group1_11_faces_5m_6f": {
+      "measured": "11 (5M/6F)",
+      "threshold": "total==11, male==5, female==6",
+      "passed": true
+    },
+    "crowd_group2_6_faces_ge_2m_ge_2f": {
+      "measured": "6 (4M/2F)",
+      "threshold": "total==6, male>=2, female>=2",
+      "passed": true
+    },
+    "crowd_kelompok_series_zero_fp": {
+      "measured": {
+        "Kelompok 3.jpg": 4,
+        "Kelompok 3_2.jpg": 4,
+        "Kelompok3_3.jpg": 5,
+        "kelompok.jpg": "5 (5M/0F)"
+      },
+      "threshold": "K3==4, K3_2==4, K3_3 in (4,5), kelompok==5 (5M/0F)",
+      "passed": true
+    },
+    "portraits_rosa_series_and_pas_foto": {
+      "measured": {
+        "rosa3.jpg": "0M/1F",
+        "rosa2.jpg": "0M/1F",
+        "rosa.jpg": "1M/2F",
+        "Pas Foto.jpg": "1M/0F"
+      },
+      "threshold": "rosa3=1F, rosa2=1F, rosa=3 (>=2F), Pas Foto=1M",
+      "passed": true
+    },
+    "synthetic_rotation_invariance_ge_90pct": {
+      "measured": true,
+      "threshold": ">= 90% recovery & >= 90% M/F consistency across +35/-35/90CW",
+      "passed": true
+    },
+    "mean_cpu_latency_le_300ms": {
+      "measured_ms": 190.84,
+      "threshold": "<= 300.0 ms (target <= 220.0 ms)",
+      "passed": true
+    },
+    "peak_rss_le_400mb": {
+      "measured_vm_rss_mb": 312.74,
+      "measured_ru_maxrss_mb": 383.41,
+      "threshold": "<= 400.0 MB",
+      "passed": true
+    },
+    "zero_tensorflow_keras_in_serving_and_eval": {
+      "measured": true,
+      "threshold": "0 TF/Keras modules imported",
+      "passed": true
+    },
+    "unittest_regression_suite_zero_failures_zero_skips": {
+      "measured": "18/18 passed (skipped=0)",
+      "threshold": "all passed, 0 failures, 0 errors, 0 skips",
+      "passed": true
+    }
+  },
+  "non_blocking_observations": [
+    {
+      "severity": "low",
+      "component": "app/inference.py:EdgeGenderCounter.predict_bytes",
+      "finding": "Passing empty bytes (b'') directly to EdgeGenderCounter.predict_bytes raises cv2.error from cv2.imdecode rather than ValueError. HTTP endpoints (/api/predict, /api/predict/batch, /predict) already guard `if not raw:` and return HTTP 400 cleanly, so no API contract violation occurs."
+    }
+  ]
+}

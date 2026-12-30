@@ -104,7 +104,7 @@
   }
 
   function buildQueryString() {
-    const scoreThreshold = Number(el.scoreThresholdSlider.value) || 0.65;
+    const scoreThreshold = Number(el.scoreThresholdSlider.value) || 0.62;
     const minConfidence = (Number(el.minConfidenceSlider.value) || 0) / 100.0;
     return new URLSearchParams({
       score_threshold: scoreThreshold.toFixed(2),

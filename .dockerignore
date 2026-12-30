@@ -1,5 +1,6 @@
 .git
 .github
+.vscode/
 __pycache__
 *.pyc
 faceCount/
@@ -9,6 +10,19 @@ wandb/
 credentials.json
 datasets/Training/
 datasets/Validation/
+datasets/processed_aligned/
+split_manifest.json
 saved_model/*.h5
 saved_model/*.keras
 saved_model/gender_classifier_final2.tflite
+saved_model/model_gender_dynamic.tflite
+saved_model/facecount_metadata.json
+scripts/
+tests/
+spec.md
+ML_ARCHITECT.md
+adr/
+task_graph.json
+budget_log.md
+eval_report.json
+threat_model.md

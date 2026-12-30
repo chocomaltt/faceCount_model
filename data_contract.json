@@ -1,0 +1,120 @@
+{
+  "contract_version": "2.1.0",
+  "seed": 42,
+  "input_shape": [
+    1,
+    160,
+    160,
+    3
+  ],
+  "dtype": "float32",
+  "color_space": "RGB",
+  "input_scale": 0.00392156862745098,
+  "value_range": [
+    0.0,
+    1.0
+  ],
+  "output_shape": [
+    1,
+    2
+  ],
+  "output_dtype": "float32",
+  "output_activation": "softmax",
+  "label_map": {
+    "0": "female",
+    "1": "male"
+  },
+  "landmark_order": [
+    "right_eye",
+    "left_eye",
+    "nose_tip",
+    "right_mouth_corner",
+    "left_mouth_corner"
+  ],
+  "canonical_landmarks_norm": [
+    [
+      0.267545,
+      0.396102
+    ],
+    [
+      0.732455,
+      0.396102
+    ],
+    [
+      0.5,
+      0.619263
+    ],
+    [
+      0.298532,
+      0.788145
+    ],
+    [
+      0.701468,
+      0.788145
+    ]
+  ],
+  "canonical_landmarks_160": [
+    [
+      42.8072,
+      63.3763
+    ],
+    [
+      117.1928,
+      63.3763
+    ],
+    [
+      80.0,
+      99.0821
+    ],
+    [
+      47.7651,
+      126.1032
+    ],
+    [
+      112.2349,
+      126.1032
+    ]
+  ],
+  "alignment": {
+    "detector_model": "saved_model/face_detection_yunet_2023mar.onnx",
+    "yunet_landmark_slice": "det[4:14]",
+    "transform": "cv2.estimateAffinePartial2D",
+    "robust_estimator": "cv2.LMEDS",
+    "warp_function": "cv2.warpAffine",
+    "interpolation": "cv2.INTER_LINEAR",
+    "border_mode": "cv2.BORDER_REPLICATE",
+    "fallback_crop_padding": 0.25,
+    "fallback_interpolation": "cv2.INTER_AREA",
+    "empirical_measurement": {
+      "seed": 42,
+      "sample_per_class": 350,
+      "total_sampled": 700,
+      "total_detected": 699,
+      "female_detected": 350,
+      "male_detected": 349,
+      "symmetry_enforced": true,
+      "raw_median_landmarks_norm": [
+        [
+          0.280862,
+          0.391809
+        ],
+        [
+          0.745773,
+          0.400395
+        ],
+        [
+          0.504946,
+          0.619263
+        ],
+        [
+          0.304842,
+          0.784132
+        ],
+        [
+          0.707778,
+          0.792158
+        ]
+      ]
+    }
+  }
+}
