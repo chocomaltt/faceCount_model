@@ -15,6 +15,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.config import (
+    DATA_CONTRACT_PATH,
     DEFAULT_DET_SCORE_THRESHOLD,
     DETECTOR_NMS_THRESHOLD,
     DETECTOR_PATH,
@@ -39,6 +40,7 @@ async def lifespan(application: FastAPI):
         score_threshold=DEFAULT_DET_SCORE_THRESHOLD,
         nms_threshold=DETECTOR_NMS_THRESHOLD,
         input_scale=MODEL_INPUT_SCALE,
+        data_contract_path=DATA_CONTRACT_PATH,
     )
     yield
     application.state.engine = None
@@ -49,9 +51,11 @@ app = FastAPI(
     title="FaceCount Edge AI",
     description=(
         "Event participant gender counting powered by a dynamic-range quantized "
-        "TFLite CNN (923 KB) and OpenCV YuNet ONNX face detector (228 KB), architected for <= 2 GB RAM edge devices."
+        "MobileNetV2 LiteRT classifier (facecount.tflite, 1.58 MB) and multi-angle "
+        "OpenCV YuNet ONNX face detector (228 KB) with 5-point similarity alignment, "
+        "architected for <= 2 GB RAM edge devices."
     ),
-    version="2.0.0",
+    version="2.1.0",
     lifespan=lifespan,
 )
 

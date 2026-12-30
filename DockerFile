@@ -23,7 +23,8 @@ RUN pip install --no-cache-dir -r requirements-edge.txt
 
 COPY --chown=appuser:appuser app/ ./app/
 COPY --chown=appuser:appuser static/ ./static/
-COPY --chown=appuser:appuser saved_model/model_gender_dynamic.tflite ./saved_model/model_gender_dynamic.tflite
+COPY --chown=appuser:appuser data_contract.json ./data_contract.json
+COPY --chown=appuser:appuser saved_model/facecount.tflite ./saved_model/facecount.tflite
 COPY --chown=appuser:appuser saved_model/face_detection_yunet_2023mar.onnx ./saved_model/face_detection_yunet_2023mar.onnx
 
 USER appuser
