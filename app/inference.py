@@ -261,7 +261,8 @@ class EdgeGenderCounter:
         num_threads: int = 2,
         score_threshold: float = 0.62,
         nms_threshold: float = 0.3,
-        crop_padding: float = 0.25,
+        # The classifier was trained on tight face crops, so padding lowers its accuracy.
+        crop_padding: float = 0.0,
         input_scale: float = 1.0 / 255.0,
         data_contract_path: str | Path | None = None,
         aux_max_dimension: int = AUX_MAX_DIMENSION,
