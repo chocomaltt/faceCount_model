@@ -1,11 +1,15 @@
 datasets/Training
 datasets/Validation
+datasets/processed_aligned/
 datasets/Input/*.jpg
 datasets/Input/*.png
+split_manifest.json
+saved_model/model_gender_best.keras
 __pycache__/
 *.py[cod]
 faceCount/
 wandb/
+.vscode/
 .env
 credentials.json
 

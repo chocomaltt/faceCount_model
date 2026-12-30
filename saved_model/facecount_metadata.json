@@ -1,0 +1,1878 @@
+{
+  "metadata_version": "2.2.0",
+  "task_id": "T2_MOBILENETV2_TRAINING_AND_LITERT_EXPORT",
+  "iteration": 2,
+  "seed": 42,
+  "smoke_test": false,
+  "artifacts": {
+    "tflite_path": "saved_model/facecount.tflite",
+    "tflite_sha256": "e2e3045f70be029e81097508ff8c0339b16315c7eb573fc6cb427eda7943c59d",
+    "tflite_size_bytes": 1616240,
+    "tflite_size_kb": 1578.36,
+    "tflite_size_mb": 1.5414,
+    "best_keras_path": "saved_model/model_gender_best.keras",
+    "best_keras_sha256": "8d2986e7f5ca6e4c6a21d1bdd34a056267525aa45f998b5fe2ff4c2485f9ee25",
+    "best_keras_size_kb": 5981.38,
+    "rollback_model_path": "saved_model/model_gender_dynamic.tflite",
+    "rollback_model_sha256_untouched": "5a6334643d6adf554465973c74c9e54ec1036c4d8f3c7eda8efdded4f41feaf4",
+    "data_contract_sha256": "1fd8a34220bc9197bc135d5be50636c4f57a43ff3e54e228d7613629b2eddf19",
+    "split_manifest_file_sha256": "408904955638a49c96a14f39bc221411d6392300347276d47863f5b695e63441",
+    "split_manifest_canonical_sha256": "c4212a824278c58b8e158a99d0e9351b2b94e6a9159db20d8c82e6dee4f79b2b"
+  },
+  "tensor_contract": {
+    "input_name": "serving_default_input_rgb:0",
+    "input_shape": [
+      1,
+      160,
+      160,
+      3
+    ],
+    "input_dtype": "float32",
+    "color_space": "RGB",
+    "external_input_scale": 0.00392156862745098,
+    "external_value_range": [
+      0.0,
+      1.0
+    ],
+    "internal_first_layer": "keras.layers.Rescaling(scale=2.0, offset=-1.0) -> [-1.0, 1.0]",
+    "output_name": "StatefulPartitionedCall_1:0",
+    "output_shape": [
+      1,
+      2
+    ],
+    "output_dtype": "float32",
+    "output_activation": "softmax",
+    "label_map": {
+      "0": "female",
+      "1": "male"
+    },
+    "landmark_order": [
+      "right_eye",
+      "left_eye",
+      "nose_tip",
+      "right_mouth_corner",
+      "left_mouth_corner"
+    ],
+    "canonical_landmarks_norm": [
+      [
+        0.267545,
+        0.396102
+      ],
+      [
+        0.732455,
+        0.396102
+      ],
+      [
+        0.5,
+        0.619263
+      ],
+      [
+        0.298532,
+        0.788145
+      ],
+      [
+        0.701468,
+        0.788145
+      ]
+    ],
+    "canonical_landmarks_160": [
+      [
+        42.8072,
+        63.3763
+      ],
+      [
+        117.1928,
+        63.3763
+      ],
+      [
+        80.0,
+        99.0821
+      ],
+      [
+        47.7651,
+        126.1032
+      ],
+      [
+        112.2349,
+        126.1032
+      ]
+    ]
+  },
+  "architecture_and_schedule": {
+    "backbone": "MobileNetV2(input_shape=(160, 160, 3), alpha=0.75, weights='imagenet', include_top=False)",
+    "head": "GlobalAveragePooling2D -> Dropout(0.30) -> Dense(2, softmax, float32)",
+    "loss": "CategoricalCrossentropy(label_smoothing=0.05)",
+    "augmentations": {
+      "aspect_padding_border_mode": "BORDER_REPLICATE (zero reflection stripes)",
+      "aspect_zoom_jitter": {
+        "zoom_x": [
+          0.78,
+          1.08
+        ],
+        "zoom_y": [
+          0.9,
+          1.12
+        ]
+      },
+      "symmetric_headwrap_frame_mask_prob": 0.35,
+      "headwrap_oval_160": {
+        "cx": [
+          75.0,
+          85.0
+        ],
+        "cy": [
+          90.0,
+          98.0
+        ],
+        "rx": [
+          55.0,
+          64.5
+        ],
+        "ry": [
+          59.0,
+          69.0
+        ],
+        "feather_px": 3.0,
+        "palettes": [
+          "dark_black",
+          "navy_slate",
+          "maroon_olive_brown",
+          "beige_taupe",
+          "white_lightgrey"
+        ]
+      }
+    },
+    "class_weights": {
+      "0": 1.009366,
+      "1": 0.990806
+    },
+    "warm_start": {
+      "checkpoint_path": "saved_model/model_gender_best.keras",
+      "checkpoint_sha256_before_finetune": "e8c0b88dc06fdd8339c28586063b6e0dd606b53636c13c29059cf81c0f32713e",
+      "undone_dense_bias_before_finetune": [
+        -0.589581,
+        0.58958
+      ],
+      "reset_dense_bias": [
+        0.0,
+        0.0
+      ]
+    },
+    "stage1": {
+      "skipped_via_warm_start": true,
+      "epochs_ran": 0,
+      "lr": null,
+      "history": {}
+    },
+    "stage2": {
+      "unfreeze_from": "block_5_expand",
+      "unfreeze_index": 45,
+      "total_base_layers": 154,
+      "unfrozen_non_bn_layers": 72,
+      "frozen_bn_layers": 52,
+      "max_epochs": 4,
+      "epochs_ran": 4,
+      "schedule": "CosineDecay(initial_learning_rate=5.0e-05, alpha=0.1)",
+      "early_stopping": "EarlyStopping(monitor='val_loss', patience=3, restore_best_weights=True)",
+      "history": {
+        "accuracy": [
+          0.956556,
+          0.959486,
+          0.962268,
+          0.964285
+        ],
+        "loss": [
+          0.200546,
+          0.193413,
+          0.188931,
+          0.186412
+        ],
+        "val_accuracy": [
+          0.963345,
+          0.96695,
+          0.968152,
+          0.969096
+        ],
+        "val_loss": [
+          0.190883,
+          0.184191,
+          0.1839,
+          0.178002
+        ]
+      }
+    },
+    "validation_bias_calibration": {
+      "method": "equal_recall_50_50_clean_and_headwrap_masked_validation_logit_shift",
+      "max_abs_logit_delta_clamp": 0.35,
+      "num_validation_images": 3000,
+      "num_calibrated_views": 6000,
+      "optimal_logit_delta_female_minus_male": -0.35,
+      "calibrated_view_female_recall": 0.979333,
+      "calibrated_view_male_recall": 0.956333,
+      "calibrated_headwrap_female_recall": 0.977333,
+      "calibrated_headwrap_male_recall": 0.942667,
+      "pre_reset_trained_dense_bias": [
+        -0.000178,
+        0.000177
+      ],
+      "pre_calibration_dense_bias": [
+        0.0,
+        0.0
+      ],
+      "post_calibration_dense_bias": [
+        -0.175,
+        0.175
+      ]
+    },
+    "float32_clone_max_diff": 0.0
+  },
+  "litert_runtime": {
+    "quantization": "tf.lite.Optimize.DEFAULT (dynamic-range)",
+    "supported_ops_policy": "TFLITE_BUILTINS_ONLY",
+    "operators": [
+      "ADD",
+      "CONV_2D",
+      "DELEGATE",
+      "DEPTHWISE_CONV_2D",
+      "FULLY_CONNECTED",
+      "MEAN",
+      "MUL",
+      "SOFTMAX"
+    ],
+    "has_tf_select_or_flex_ops": false,
+    "xnnpack_compatible": true
+  },
+  "metrics": {
+    "litert_full_validation": {
+      "num_samples": 11649,
+      "accuracy": 0.975449,
+      "female_precision": 0.973734,
+      "female_recall": 0.977401,
+      "female_f1": 0.975564,
+      "male_precision": 0.977186,
+      "male_recall": 0.973485,
+      "male_f1": 0.975332,
+      "subgroup_recall_gap": 0.003916,
+      "ece_15bin": 0.025047,
+      "confusion_matrix": {
+        "female_pred_female": 5709,
+        "female_pred_male": 132,
+        "male_pred_female": 154,
+        "male_pred_male": 5654
+      }
+    },
+    "keras_fp32_full_validation": {
+      "num_samples": 11649,
+      "accuracy": 0.975105,
+      "female_precision": 0.976154,
+      "female_recall": 0.974148,
+      "female_f1": 0.97515,
+      "male_precision": 0.974055,
+      "male_recall": 0.976067,
+      "male_f1": 0.97506,
+      "subgroup_recall_gap": 0.001919,
+      "ece_15bin": 0.025862,
+      "confusion_matrix": {
+        "female_pred_female": 5690,
+        "female_pred_male": 151,
+        "male_pred_female": 139,
+        "male_pred_male": 5669
+      }
+    },
+    "tilted_pm30_deg_slice_border_replicate": {
+      "num_samples": 2000,
+      "accuracy": 0.9675,
+      "female_precision": 0.965174,
+      "female_recall": 0.97,
+      "female_f1": 0.967581,
+      "male_precision": 0.969849,
+      "male_recall": 0.965,
+      "male_f1": 0.967419,
+      "subgroup_recall_gap": 0.005,
+      "ece_15bin": 0.025986,
+      "confusion_matrix": {
+        "female_pred_female": 970,
+        "female_pred_male": 30,
+        "male_pred_female": 35,
+        "male_pred_male": 965
+      },
+      "angles_deg": [
+        -30.0,
+        30.0
+      ],
+      "border_mode": "cv2.BORDER_REPLICATE"
+    },
+    "headwrap_masked_slice": {
+      "num_samples": 2000,
+      "accuracy": 0.9605,
+      "female_precision": 0.948393,
+      "female_recall": 0.974,
+      "female_f1": 0.961026,
+      "male_precision": 0.973279,
+      "male_recall": 0.947,
+      "male_f1": 0.959959,
+      "subgroup_recall_gap": 0.027,
+      "ece_15bin": 0.026691,
+      "confusion_matrix": {
+        "female_pred_female": 974,
+        "female_pred_male": 26,
+        "male_pred_female": 53,
+        "male_pred_male": 947
+      },
+      "mask_type": "outer_face_oval_cloth_mask_feathered_3px"
+    },
+    "isotropic_replicate_padded_slice": {
+      "num_samples": 2000,
+      "accuracy": 0.976,
+      "female_precision": 0.968504,
+      "female_recall": 0.984,
+      "female_f1": 0.97619,
+      "male_precision": 0.98374,
+      "male_recall": 0.968,
+      "male_f1": 0.975806,
+      "subgroup_recall_gap": 0.016,
+      "ece_15bin": 0.028135,
+      "confusion_matrix": {
+        "female_pred_female": 984,
+        "female_pred_male": 16,
+        "male_pred_female": 32,
+        "male_pred_male": 968
+      },
+      "border_mode": "cv2.BORDER_REPLICATE"
+    },
+    "quantization_parity": {
+      "num_compared": 11649,
+      "flip_count": 36,
+      "flip_rate": 0.00309,
+      "flip_rate_pct": 0.309,
+      "max_abs_prob_diff": 0.280488,
+      "mean_abs_prob_diff": 0.005526,
+      "ece_delta_litert_minus_keras": -0.000815
+    },
+    "campus_photos_5pt_yunet_at_065": {
+      "rosa3.jpg": {
+        "score_threshold": 0.65,
+        "total_faces": 1,
+        "male": 0,
+        "female": 1,
+        "faces": [
+          {
+            "predicted_index": 0,
+            "predicted_label": "female",
+            "confidence": 0.889454,
+            "det_score": 0.9267,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.889454,
+              0.110546
+            ],
+            "final_probs_female_male": [
+              0.889454,
+              0.110546
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          }
+        ]
+      },
+      "rosa2.jpg": {
+        "score_threshold": 0.65,
+        "total_faces": 1,
+        "male": 0,
+        "female": 1,
+        "faces": [
+          {
+            "predicted_index": 0,
+            "predicted_label": "female",
+            "confidence": 0.863159,
+            "det_score": 0.9322,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.863159,
+              0.136841
+            ],
+            "final_probs_female_male": [
+              0.863159,
+              0.136841
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          }
+        ]
+      },
+      "rosa.jpg": {
+        "score_threshold": 0.65,
+        "total_faces": 3,
+        "male": 1,
+        "female": 2,
+        "faces": [
+          {
+            "predicted_index": 0,
+            "predicted_label": "female",
+            "confidence": 0.525578,
+            "det_score": 0.9323,
+            "angle_pass": 40.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.469175,
+              0.530825
+            ],
+            "final_probs_female_male": [
+              0.525578,
+              0.474422
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": true
+          },
+          {
+            "predicted_index": 0,
+            "predicted_label": "female",
+            "confidence": 0.597926,
+            "det_score": 0.9255,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.51916,
+              0.48084
+            ],
+            "final_probs_female_male": [
+              0.597926,
+              0.402074
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": true
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.768483,
+            "det_score": 0.9066,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.340882,
+              0.659118
+            ],
+            "final_probs_female_male": [
+              0.231517,
+              0.768483
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": true
+          }
+        ]
+      },
+      "group2.jpg": {
+        "score_threshold": 0.65,
+        "total_faces": 6,
+        "male": 4,
+        "female": 2,
+        "faces": [
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.934425,
+            "det_score": 0.937,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.065575,
+              0.934425
+            ],
+            "final_probs_female_male": [
+              0.065575,
+              0.934425
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.896996,
+            "det_score": 0.9332,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.103004,
+              0.896996
+            ],
+            "final_probs_female_male": [
+              0.103004,
+              0.896996
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.984938,
+            "det_score": 0.9313,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.015062,
+              0.984938
+            ],
+            "final_probs_female_male": [
+              0.015062,
+              0.984938
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 0,
+            "predicted_label": "female",
+            "confidence": 0.59523,
+            "det_score": 0.9304,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.456316,
+              0.543684
+            ],
+            "final_probs_female_male": [
+              0.59523,
+              0.40477
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": true
+          },
+          {
+            "predicted_index": 0,
+            "predicted_label": "female",
+            "confidence": 0.89557,
+            "det_score": 0.9279,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.89557,
+              0.10443
+            ],
+            "final_probs_female_male": [
+              0.89557,
+              0.10443
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.772907,
+            "det_score": 0.9135,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.25728,
+              0.74272
+            ],
+            "final_probs_female_male": [
+              0.227093,
+              0.772907
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": true
+          }
+        ]
+      },
+      "Ti-3E.jpg": {
+        "score_threshold": 0.65,
+        "total_faces": 29,
+        "male": 23,
+        "female": 6,
+        "faces": [
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.985057,
+            "det_score": 0.9424,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.014943,
+              0.985057
+            ],
+            "final_probs_female_male": [
+              0.014943,
+              0.985057
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.97486,
+            "det_score": 0.9328,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.025139,
+              0.97486
+            ],
+            "final_probs_female_male": [
+              0.025139,
+              0.97486
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.918035,
+            "det_score": 0.9303,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.081965,
+              0.918035
+            ],
+            "final_probs_female_male": [
+              0.081965,
+              0.918035
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.969992,
+            "det_score": 0.9269,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.030008,
+              0.969992
+            ],
+            "final_probs_female_male": [
+              0.030008,
+              0.969992
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.975159,
+            "det_score": 0.9262,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.024841,
+              0.975159
+            ],
+            "final_probs_female_male": [
+              0.024841,
+              0.975159
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.978305,
+            "det_score": 0.9261,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.021695,
+              0.978305
+            ],
+            "final_probs_female_male": [
+              0.021695,
+              0.978305
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.972255,
+            "det_score": 0.9257,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.027745,
+              0.972255
+            ],
+            "final_probs_female_male": [
+              0.027745,
+              0.972255
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 0,
+            "predicted_label": "female",
+            "confidence": 0.54394,
+            "det_score": 0.9253,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.568775,
+              0.431224
+            ],
+            "final_probs_female_male": [
+              0.54394,
+              0.45606
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": true
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.98512,
+            "det_score": 0.9248,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.01488,
+              0.98512
+            ],
+            "final_probs_female_male": [
+              0.01488,
+              0.98512
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.866553,
+            "det_score": 0.9242,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.152544,
+              0.847456
+            ],
+            "final_probs_female_male": [
+              0.133447,
+              0.866553
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": true
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.925818,
+            "det_score": 0.923,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.074182,
+              0.925818
+            ],
+            "final_probs_female_male": [
+              0.074182,
+              0.925818
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.983614,
+            "det_score": 0.9227,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.016386,
+              0.983614
+            ],
+            "final_probs_female_male": [
+              0.016386,
+              0.983614
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.933789,
+            "det_score": 0.9223,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.066211,
+              0.933789
+            ],
+            "final_probs_female_male": [
+              0.066211,
+              0.933789
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.726101,
+            "det_score": 0.9216,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.314337,
+              0.685663
+            ],
+            "final_probs_female_male": [
+              0.273899,
+              0.726101
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": true
+          },
+          {
+            "predicted_index": 0,
+            "predicted_label": "female",
+            "confidence": 0.711557,
+            "det_score": 0.9202,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.692559,
+              0.307441
+            ],
+            "final_probs_female_male": [
+              0.711557,
+              0.288443
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": true
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.983526,
+            "det_score": 0.9173,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.016474,
+              0.983526
+            ],
+            "final_probs_female_male": [
+              0.016474,
+              0.983526
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.970398,
+            "det_score": 0.9143,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.029602,
+              0.970398
+            ],
+            "final_probs_female_male": [
+              0.029602,
+              0.970398
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 0,
+            "predicted_label": "female",
+            "confidence": 0.871458,
+            "det_score": 0.9137,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.871458,
+              0.128542
+            ],
+            "final_probs_female_male": [
+              0.871458,
+              0.128542
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.815964,
+            "det_score": 0.9137,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.201945,
+              0.798055
+            ],
+            "final_probs_female_male": [
+              0.184036,
+              0.815964
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": true
+          },
+          {
+            "predicted_index": 0,
+            "predicted_label": "female",
+            "confidence": 0.726183,
+            "det_score": 0.9105,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.685555,
+              0.314445
+            ],
+            "final_probs_female_male": [
+              0.726183,
+              0.273817
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": true
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.956793,
+            "det_score": 0.9103,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.043207,
+              0.956793
+            ],
+            "final_probs_female_male": [
+              0.043207,
+              0.956793
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 0,
+            "predicted_label": "female",
+            "confidence": 0.777059,
+            "det_score": 0.9089,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.762958,
+              0.237042
+            ],
+            "final_probs_female_male": [
+              0.777059,
+              0.222941
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": true
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.967386,
+            "det_score": 0.9085,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.032614,
+              0.967386
+            ],
+            "final_probs_female_male": [
+              0.032614,
+              0.967386
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.9562,
+            "det_score": 0.9082,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.0438,
+              0.9562
+            ],
+            "final_probs_female_male": [
+              0.0438,
+              0.9562
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.939474,
+            "det_score": 0.9024,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.060526,
+              0.939474
+            ],
+            "final_probs_female_male": [
+              0.060526,
+              0.939474
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 0,
+            "predicted_label": "female",
+            "confidence": 0.917053,
+            "det_score": 0.8981,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.917053,
+              0.082947
+            ],
+            "final_probs_female_male": [
+              0.917053,
+              0.082947
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.975258,
+            "det_score": 0.8942,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.024742,
+              0.975258
+            ],
+            "final_probs_female_male": [
+              0.024742,
+              0.975258
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.969488,
+            "det_score": 0.8869,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.030512,
+              0.969488
+            ],
+            "final_probs_female_male": [
+              0.030512,
+              0.969488
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.964944,
+            "det_score": 0.8649,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.035056,
+              0.964944
+            ],
+            "final_probs_female_male": [
+              0.035056,
+              0.964944
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          }
+        ]
+      },
+      "DSC00010.JPG": {
+        "score_threshold": 0.65,
+        "total_faces": 11,
+        "male": 9,
+        "female": 2,
+        "faces": [
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.865798,
+            "det_score": 0.9519,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.134202,
+              0.865798
+            ],
+            "final_probs_female_male": [
+              0.134202,
+              0.865798
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.91695,
+            "det_score": 0.9466,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.08305,
+              0.91695
+            ],
+            "final_probs_female_male": [
+              0.08305,
+              0.91695
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 0,
+            "predicted_label": "female",
+            "confidence": 0.762528,
+            "det_score": 0.9452,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.677161,
+              0.322839
+            ],
+            "final_probs_female_male": [
+              0.762528,
+              0.237472
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": true
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.735576,
+            "det_score": 0.9435,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.209588,
+              0.790412
+            ],
+            "final_probs_female_male": [
+              0.264424,
+              0.735576
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": true
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.935214,
+            "det_score": 0.9427,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.064786,
+              0.935214
+            ],
+            "final_probs_female_male": [
+              0.064786,
+              0.935214
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.969385,
+            "det_score": 0.9409,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.030615,
+              0.969385
+            ],
+            "final_probs_female_male": [
+              0.030615,
+              0.969385
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.968875,
+            "det_score": 0.9396,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.031125,
+              0.968875
+            ],
+            "final_probs_female_male": [
+              0.031125,
+              0.968875
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.974647,
+            "det_score": 0.9357,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.025353,
+              0.974647
+            ],
+            "final_probs_female_male": [
+              0.025353,
+              0.974647
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.966546,
+            "det_score": 0.9346,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.033454,
+              0.966546
+            ],
+            "final_probs_female_male": [
+              0.033454,
+              0.966546
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 0,
+            "predicted_label": "female",
+            "confidence": 0.587778,
+            "det_score": 0.9269,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.495758,
+              0.504242
+            ],
+            "final_probs_female_male": [
+              0.587778,
+              0.412222
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": true
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.944098,
+            "det_score": 0.9206,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.055902,
+              0.944098
+            ],
+            "final_probs_female_male": [
+              0.055902,
+              0.944098
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          }
+        ]
+      },
+      "DSC00022.JPG": {
+        "score_threshold": 0.65,
+        "total_faces": 11,
+        "male": 10,
+        "female": 1,
+        "faces": [
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.95113,
+            "det_score": 0.9453,
+            "angle_pass": 90.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.04887,
+              0.95113
+            ],
+            "final_probs_female_male": [
+              0.04887,
+              0.95113
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.95701,
+            "det_score": 0.9431,
+            "angle_pass": 90.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.04299,
+              0.95701
+            ],
+            "final_probs_female_male": [
+              0.04299,
+              0.95701
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.860325,
+            "det_score": 0.9381,
+            "angle_pass": 90.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.152744,
+              0.847256
+            ],
+            "final_probs_female_male": [
+              0.139675,
+              0.860325
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": true
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.690987,
+            "det_score": 0.9378,
+            "angle_pass": 90.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.389002,
+              0.610998
+            ],
+            "final_probs_female_male": [
+              0.309013,
+              0.690987
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": true
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.966141,
+            "det_score": 0.9366,
+            "angle_pass": 90.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.033859,
+              0.966141
+            ],
+            "final_probs_female_male": [
+              0.033859,
+              0.966141
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.968699,
+            "det_score": 0.9359,
+            "angle_pass": 90.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.031301,
+              0.968699
+            ],
+            "final_probs_female_male": [
+              0.031301,
+              0.968699
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.852443,
+            "det_score": 0.9355,
+            "angle_pass": 90.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.217682,
+              0.782318
+            ],
+            "final_probs_female_male": [
+              0.147557,
+              0.852443
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": true
+          },
+          {
+            "predicted_index": 0,
+            "predicted_label": "female",
+            "confidence": 0.574153,
+            "det_score": 0.9352,
+            "angle_pass": 90.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.506122,
+              0.493878
+            ],
+            "final_probs_female_male": [
+              0.574153,
+              0.425847
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": true
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.525405,
+            "det_score": 0.9327,
+            "angle_pass": 90.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.343596,
+              0.656404
+            ],
+            "final_probs_female_male": [
+              0.474595,
+              0.525405
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": true
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.850772,
+            "det_score": 0.926,
+            "angle_pass": 90.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.149228,
+              0.850772
+            ],
+            "final_probs_female_male": [
+              0.149228,
+              0.850772
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.970244,
+            "det_score": 0.9222,
+            "angle_pass": 90.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.029756,
+              0.970244
+            ],
+            "final_probs_female_male": [
+              0.029756,
+              0.970244
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          }
+        ]
+      },
+      "group1.jpg": {
+        "score_threshold": 0.65,
+        "total_faces": 11,
+        "male": 5,
+        "female": 6,
+        "faces": [
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.923169,
+            "det_score": 0.9418,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.076831,
+              0.923169
+            ],
+            "final_probs_female_male": [
+              0.076831,
+              0.923169
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 0,
+            "predicted_label": "female",
+            "confidence": 0.932081,
+            "det_score": 0.94,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.932081,
+              0.067919
+            ],
+            "final_probs_female_male": [
+              0.932081,
+              0.067919
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 0,
+            "predicted_label": "female",
+            "confidence": 0.970977,
+            "det_score": 0.9364,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.970977,
+              0.029023
+            ],
+            "final_probs_female_male": [
+              0.970977,
+              0.029023
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.982756,
+            "det_score": 0.9358,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.017244,
+              0.982756
+            ],
+            "final_probs_female_male": [
+              0.017244,
+              0.982756
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 0,
+            "predicted_label": "female",
+            "confidence": 0.893763,
+            "det_score": 0.9337,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.893763,
+              0.106237
+            ],
+            "final_probs_female_male": [
+              0.893763,
+              0.106237
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.981583,
+            "det_score": 0.928,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.018417,
+              0.981583
+            ],
+            "final_probs_female_male": [
+              0.018417,
+              0.981583
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.612473,
+            "det_score": 0.9277,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.380037,
+              0.619963
+            ],
+            "final_probs_female_male": [
+              0.387527,
+              0.612473
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": true
+          },
+          {
+            "predicted_index": 0,
+            "predicted_label": "female",
+            "confidence": 0.973033,
+            "det_score": 0.9235,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.973033,
+              0.026967
+            ],
+            "final_probs_female_male": [
+              0.973033,
+              0.026967
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 0,
+            "predicted_label": "female",
+            "confidence": 0.90311,
+            "det_score": 0.9215,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.90311,
+              0.09689
+            ],
+            "final_probs_female_male": [
+              0.90311,
+              0.09689
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 0,
+            "predicted_label": "female",
+            "confidence": 0.924784,
+            "det_score": 0.9158,
+            "angle_pass": -40.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.924784,
+              0.075216
+            ],
+            "final_probs_female_male": [
+              0.924784,
+              0.075216
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          },
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.954561,
+            "det_score": 0.9118,
+            "angle_pass": 0.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.045439,
+              0.954561
+            ],
+            "final_probs_female_male": [
+              0.045439,
+              0.954561
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          }
+        ]
+      },
+      "Pas Foto.jpg": {
+        "score_threshold": 0.65,
+        "total_faces": 1,
+        "male": 1,
+        "female": 0,
+        "faces": [
+          {
+            "predicted_index": 1,
+            "predicted_label": "male",
+            "confidence": 0.976494,
+            "det_score": 0.9241,
+            "angle_pass": -40.0,
+            "used_5pt_similarity_alignment": true,
+            "raw_probs_female_male": [
+              0.023506,
+              0.976494
+            ],
+            "final_probs_female_male": [
+              0.023506,
+              0.976494
+            ],
+            "prob_sum": 1.0,
+            "flip_tta_applied": false
+          }
+        ]
+      }
+    },
+    "input_sanity_checks_5pt_yunet": {
+      "rosa3.jpg": {
+        "num_faces_detected": 1,
+        "det_score": 0.9267,
+        "used_5pt_similarity_alignment": true,
+        "raw_probs_female_male": [
+          0.889454,
+          0.110546
+        ],
+        "final_probs_female_male": [
+          0.889454,
+          0.110546
+        ],
+        "prob_sum": 1.0,
+        "flip_tta_applied": false,
+        "predicted_index": 0,
+        "predicted_label": "female",
+        "confidence": 0.889454,
+        "legacy_unaligned_baseline": {
+          "predicted_label": "male",
+          "raw_scores": [
+            0.0843,
+            0.9121
+          ]
+        }
+      },
+      "rosa2.jpg": {
+        "num_faces_detected": 1,
+        "det_score": 0.9322,
+        "used_5pt_similarity_alignment": true,
+        "raw_probs_female_male": [
+          0.863159,
+          0.136841
+        ],
+        "final_probs_female_male": [
+          0.863159,
+          0.136841
+        ],
+        "prob_sum": 1.0,
+        "flip_tta_applied": false,
+        "predicted_index": 0,
+        "predicted_label": "female",
+        "confidence": 0.863159,
+        "legacy_unaligned_baseline": {
+          "predicted_label": "female",
+          "raw_scores": [
+            0.7436,
+            0.3237
+          ]
+        }
+      },
+      "Pas Foto.jpg": {
+        "num_faces_detected": 1,
+        "det_score": 0.9241,
+        "used_5pt_similarity_alignment": true,
+        "raw_probs_female_male": [
+          0.023506,
+          0.976494
+        ],
+        "final_probs_female_male": [
+          0.023506,
+          0.976494
+        ],
+        "prob_sum": 1.0,
+        "flip_tta_applied": false,
+        "predicted_index": 1,
+        "predicted_label": "male",
+        "confidence": 0.976494,
+        "legacy_unaligned_baseline": {
+          "predicted_label": "male",
+          "raw_scores": [
+            0.0559,
+            0.9474
+          ]
+        }
+      }
+    }
+  },
+  "resource_usage": {
+    "python_executable": "/home/chocomaltt/Kuliah/faceCount_model/faceCount/bin/python",
+    "gpus_detected": [
+      "/physical_device:GPU:0"
+    ],
+    "omp_num_threads": "4",
+    "tf_num_intraop_threads": "4",
+    "tf_num_interop_threads": "2",
+    "batch_size": 64,
+    "num_parallel_calls": 4,
+    "prefetch_buffer": 2,
+    "dataset_ram_cached": false,
+    "current_rss_mb": 2904.79,
+    "peak_rss_mb": 3326.2,
+    "rss_guardrail_mb": 6144.0,
+    "training_wall_time_sec": 138.89,
+    "total_pipeline_wall_time_sec": 222.6
+  },
+  "acceptance_gates": {
+    "size_lte_5mb": true,
+    "pure_builtin_xnnpack_ops": true,
+    "val_accuracy_gte_97_2": true,
+    "female_f1_gte_0_970": true,
+    "male_f1_gte_0_970": true,
+    "subgroup_recall_gap_lte_1_5": true,
+    "tilted_pm30_accuracy_gte_95_5": true,
+    "headwrap_masked_accuracy_gte_93_0": true,
+    "headwrap_masked_balanced_recall": true,
+    "isotropic_replicate_accuracy_gte_95_5": true,
+    "flip_rate_lt_1_0_pct": true,
+    "rosa3_predicted_female": true,
+    "rosa2_predicted_female": true,
+    "rosa_hijabi_gte_2f": true,
+    "group2_hijabi_and_male_balanced": true,
+    "ti3e_hijabi_gte_5f_and_gte_20m": true,
+    "dsc00010_gte_9m": true,
+    "dsc00022_90ccw_gte_9m": true,
+    "group1_5m_6f": true,
+    "pas_foto_predicted_male": true,
+    "rss_lte_6_0_gb": true
+  },
+  "all_gates_passed": true
+}
