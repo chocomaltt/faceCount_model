@@ -1,0 +1,89 @@
+{
+  "project": "FaceCount Edge Vision v2.1",
+  "repository": "/home/chocomaltt/Kuliah/faceCount_model",
+  "execution_mode": "strictly_sequential",
+  "max_parallel_tasks": 1,
+  "tasks": [
+    {
+      "id": "T1_DATA_CONTRACT_AND_ALIGNMENT_MANIFEST",
+      "sequence": 1,
+      "owner_agent_id": "agent-bc6632d9-2bec-40fd-bc08-14958ec2956e",
+      "owner_role": "02. Data & Feature Pipeline Agent",
+      "depends_on": [],
+      "status": "done",
+      "write_scope": [
+        "scripts/prepare_data.py",
+        "data_contract.json",
+        "split_manifest.json",
+        "datasets/processed_aligned/"
+      ],
+      "acceptance_gate": "data_contract.json defines [1,160,160,3] RGB [0,1] contract and empirically measured CelebA 5-point canonical landmarks; split_manifest.json cleans corrupt JPEGs and aligns the 110 raw full-frame Training/female images without modifying raw datasets/Validation."
+    },
+    {
+      "id": "T2_MOBILENETV2_TRAINING_AND_LITERT_EXPORT",
+      "sequence": 2,
+      "owner_agent_id": "agent-f5edab86-519c-4ae2-a0eb-89c464b71825",
+      "owner_role": "03. ML/DL Modeling & Optimization Agent",
+      "depends_on": [
+        "T1_DATA_CONTRACT_AND_ALIGNMENT_MANIFEST"
+      ],
+      "status": "done",
+      "write_scope": [
+        "scripts/train_and_export.py",
+        "saved_model/model_gender_best.keras",
+        "saved_model/facecount.tflite",
+        "saved_model/facecount_metadata.json"
+      ],
+      "acceptance_gate": "MobileNetV2 (alpha=0.75, 160x160 RGB [0,1], Softmax) trained within <=6GB RSS and <=4 CPU threads; exported dynamic-range quantized facecount.tflite <=5.0 MB (pure XNNPACK Builtins), val accuracy >=97.2%, +-30deg crop accuracy >=95.5%, Keras-vs-LiteRT flip rate <1.0%."
+    },
+    {
+      "id": "T3_BACKEND_MULTI_ANGLE_YUNET_AND_5PT_ALIGNMENT",
+      "sequence": 3,
+      "owner_agent_id": "agent-ccb0b09b-872c-4d34-af85-ad1759477ae6",
+      "owner_role": "04. Systems & Integration Engineer Agent",
+      "depends_on": [
+        "T2_MOBILENETV2_TRAINING_AND_LITERT_EXPORT"
+      ],
+      "status": "done",
+      "write_scope": [
+        "app/config.py",
+        "app/inference.py",
+        "DockerFile",
+        ".dockerignore",
+        "static/index.html",
+        "static/app.js",
+        "scripts/rollback_model.sh"
+      ],
+      "acceptance_gate": "Multi-angle YuNet (0deg@1600px at 0.62 default + +-40deg/+-90deg@800px at max(det_thresh+0.13, 0.75), landmark geometry check, cross-angle NMS, and relative face-scale outlier suppression) + 5-point similarity face alignment + confidence-gated flip TTA + Iteration-2 facecount.tflite default wired cleanly with <=300ms mean latency, <=400MB peak RSS, zero crowd false positives, and 100% API compatibility."
+    },
+    {
+      "id": "T4_INDEPENDENT_QA_AND_BENCHMARK_EVAL",
+      "sequence": 4,
+      "owner_agent_id": "agent-0681629c-7183-4bc3-a4f0-ff8dd0a997f5",
+      "owner_role": "05. Independent Evaluator & QA Agent",
+      "depends_on": [
+        "T3_BACKEND_MULTI_ANGLE_YUNET_AND_5PT_ALIGNMENT"
+      ],
+      "status": "done",
+      "write_scope": [
+        "tests/",
+        "eval_report.json"
+      ],
+      "acceptance_gate": "Automated unittest regression suite (python -m unittest discover -s tests -v: multi-angle detection, synthetic +-35deg/90deg rotation invariance, API error/size guards, train-serve contract parity) and independent eval_report.json recording PASS across all spec.md Section 4 thresholds."
+    },
+    {
+      "id": "T5_SECURITY_AND_ARCHITECTURE_REVIEW",
+      "sequence": 5,
+      "owner_agent_id": "agent-71f483c0-4b09-450c-89d4-9b6f680a075e",
+      "owner_role": "06. Critical Architecture & Security Agent",
+      "depends_on": [
+        "T4_INDEPENDENT_QA_AND_BENCHMARK_EVAL"
+      ],
+      "status": "done",
+      "write_scope": [
+        "threat_model.md"
+      ],
+      "acceptance_gate": "Adversarial review of memory bounds, rotated canvas allocations, upload limits, container hardening, and secret isolation with zero BLOCK findings."
+    }
+  ]
+}
